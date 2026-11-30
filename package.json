@@ -40,8 +40,8 @@
     "build": "tsdown",
     "typecheck": "tsgo",
     "lint": "eslint",
-    "test": "node --import ./test/setup.js --test \"src/**/*.test.js\" \"test/**/*.test.js\" \"test/**/*.test.ts\"",
-    "test:oxlint": "node --import ./test/setup.js --test test/oxlint.test.js test/property/oxlint.test.ts",
+    "test": "node --import ./test/setup.ts --test \"src/**/*.test.js\" \"test/**/*.test.js\" \"test/**/*.test.ts\"",
+    "test:oxlint": "node --import ./test/setup.ts --test test/oxlint.test.js test/property/oxlint.test.ts",
     "benchmark": "node benchmark/index.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

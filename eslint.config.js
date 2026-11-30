@@ -39,18 +39,4 @@ export default tseslint.config(
       ],
     },
   },
-  {
-    files: ["test/property/**/*.test.ts"],
-    rules: {
-      "no-restricted-properties": [
-        "error",
-        {
-          object: "fc",
-          property: "assert",
-          message:
-            "Use runProperty from ./support/check.ts so the draw count is explicit.",
-        },
-      ],
-    },
-  },
 );

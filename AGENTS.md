@@ -7,7 +7,7 @@
 | `yarn build`        | `tsdown` — bundles `src/index.ts` → `dist/` (ESM + CJS + `.d.ts`)                                 |
 | `yarn typecheck`    | `tsgo` (not `tsc`)                                                                                |
 | `yarn lint`         | `eslint` (flat config, `eslint.config.js`)                                                        |
-| `yarn test`         | `node --import ./test/setup.js --test "src/**/*.test.js" "test/**/*.test.js" "test/**/*.test.ts"` |
+| `yarn test`         | `node --import ./test/setup.ts --test "src/**/*.test.js" "test/**/*.test.js" "test/**/*.test.ts"` |
 | `yarn format`       | `prettier --write .`                                                                              |
 | `yarn format:check` | `prettier --check .`                                                                              |
 
@@ -15,7 +15,7 @@ Pre-commit: `simple-git-hooks` → `lint-staged` → `prettier --write` on all s
 
 Run order (CI match): `typecheck → lint → format:check → build → test`
 
-Property tests pass their draw count at the call site through `runProperty` in `test/property/support/check.ts`. `FC_RUNS` sets the draws (default 1000, positive integer). `FC_SEED` replays a failure from the seed that fast-check prints. Invalid values stop the run at startup.
+`test/setup.ts` parses `FC_RUNS` and `FC_SEED`, then applies them to fast-check once per test process. `FC_RUNS` sets the draws (default 1000, positive integer). `FC_SEED` replays a failure from the seed that fast-check prints. Invalid values stop the run at startup.
 
 ## Project structure
 
@@ -24,7 +24,7 @@ Property tests pass their draw count at the call site through `runProperty` in `
 - **9 rules** in `src/rules/`, each a separate `.ts` file with a co-located `.test.js` file.
 - **Utilities**: `src/util/ast.ts` (AST traversal, ref analysis, synchronous call chains), `src/util/typescript.ts` (TypeScript wrappers and type-only keys), `src/util/hooks.ts` (React hook and third-party effect detection), `src/util/components.ts` (component, HOC, and custom hook detection), `src/util/effect.ts` (effect function, deps, cleanup, subscription setters, and dependency-variable extraction), `src/util/state.ts` (state and setter detection), `src/util/reset.ts` (full state reset detection and trigger prop), `src/util/props.ts` (prop and external value detection), `src/util/refs.ts` (ref detection).
 - **Test pattern**: Rule semantics live in `src/rules/*.test.js` with `RuleTester` from `eslint` + `plugin` from `../index.ts`, and define `const js = String.raw` inline. Rule test files pass `{ ...plugin.configs.recommended, rules: {} }` to `RuleTester`. Syntax and boundary behavior is verified generatively in `test/property/*.test.ts`, not in `src/util/`.
-- **Integration tests**: `test/` holds only cross-cutting tests. `test/property/*.test.ts` (property-based tests with `fast-check`: transparent syntax must preserve diagnostics, opaque boundaries must suppress them, state-setter rules must partition; `oxlint.test.ts` repeats the rule templates through oxlint's in-process `RuleTester`), `test/effect-hooks.test.ts` (third-party effect hook lookup table), `test/edge-cases.test.ts` (fixed regressions and message-wording cases), `test/termination.test.ts` (deep call chains and call-graph cycles), `test/real-world.test.js` (recommended config on valid real-world code patterns), `test/config.test.js`, `test/oxlint.test.js` (runs the built plugin through the real Oxlint CLI, so it needs `yarn build` first), and `test/setup.js`.
+- **Integration tests**: `test/` holds only cross-cutting tests. `test/property/*.test.ts` (property-based tests with `fast-check`: transparent syntax must preserve diagnostics, opaque boundaries must suppress them, state-setter rules must partition; `oxlint.test.ts` repeats the rule templates through oxlint's in-process `RuleTester`), `test/effect-hooks.test.ts` (third-party effect hook lookup table), `test/edge-cases.test.ts` (fixed regressions and message-wording cases), `test/termination.test.ts` (deep call chains and call-graph cycles), `test/real-world.test.js` (recommended config on valid real-world code patterns), `test/config.test.js`, `test/oxlint.test.js` (runs the built plugin through the real Oxlint CLI, so it needs `yarn build` first), and `test/setup.ts`.
 
 ## Key conventions
 
@@ -36,7 +36,7 @@ Property tests pass their draw count at the call site through `runProperty` in `
 - `React.*` namespace calls (`React.useEffect`, `React.useState`) are supported alongside direct imports.
 - Renamed imports (`useState as stateUser`) are supported by resolving import bindings from `react`, `preact/hooks`, `preact/compat`, and `@wordpress/element`. Names that do not resolve to one of those imports fall back to name matching.
 - Test files in `src/rules/` import rule source with `.ts` extension (ESM).
-- Syntax transforms and opaque boundaries belong in `test/property/*.test.ts`, split by invariant (`transparency`, `boundaries`, `partition`, `typescript`, `oxlint`). Invariant test files live at the root of `test/property/`. Generators and support live in subdirectories: `axes/` (one file per axis, named by the input dimension, never by `src/util` module) and `support/` (`builder.ts`, `check.ts`, `config.ts`, `fixtures.ts`, `helpers.ts`, `oxlint.ts`, `partition.ts`; `config.test.ts` tests the run configuration). Support files are typechecked but not run as tests. Fixed lookup tables and regressions live in `test/effect-hooks.test.ts` and `test/edge-cases.test.ts`. Keep `src/util/` free of test files.
+- Syntax transforms and opaque boundaries belong in `test/property/*.test.ts`, split by invariant (`transparency`, `boundaries`, `partition`, `typescript`, `oxlint`). Invariant test files live at the root of `test/property/`. Generators and support live in subdirectories: `axes/` (one file per axis, named by the input dimension, never by `src/util` module) and `support/` (`builder.ts`, `check.ts`, `fixtures.ts`, `helpers.ts`, `oxlint.ts`, `partition.ts`). Support files are typechecked but not run as tests. Fixed lookup tables and regressions live in `test/effect-hooks.test.ts` and `test/edge-cases.test.ts`. Keep `src/util/` free of test files.
 - **Formatting**: single Prettier config — trailing commas everywhere.
 - `.gitignore` keeps `dist`, `node_modules`, `.yarn/*` (except patches/plugins/releases/sdks/versions).
 - The plugin has no runtime dependencies and does not require browser globals. Global references, resolved or unresolved, behave like external globals. A local alias of a global counts as a global.

@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import fc from "fast-check";
 import { combination } from "./support/builder.ts";
-import { checkProgram, runProperty } from "./support/check.ts";
+import { checkProgram } from "./support/check.ts";
 import {
   contextTemplates,
   refTemplates,
@@ -13,7 +13,7 @@ import { oneOf } from "./support/helpers.ts";
 for (const template of templates) {
   describe(`property: ${template.rule} survives transparent syntax`, () => {
     it("reports the expected diagnostics for every combination", () => {
-      runProperty(
+      fc.assert(
         fc.property(combination(), (input) => {
           checkProgram(template, input, template.expected(input.container));
         }),
@@ -24,7 +24,7 @@ for (const template of templates) {
 
 describe("property: valid code survives transparent syntax", () => {
   it("reports nothing for every combination", () => {
-    runProperty(
+    fc.assert(
       fc.property(combination(), (input) => {
         checkProgram(
           validTemplate,
@@ -38,7 +38,7 @@ describe("property: valid code survives transparent syntax", () => {
 
 describe("property: value sources survive transparent syntax", () => {
   it("treats context values like props", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         fc.record({
           template: oneOf(contextTemplates),
@@ -52,7 +52,7 @@ describe("property: value sources survive transparent syntax", () => {
   });
 
   it("does not treat ref reads as render values", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         fc.record({
           template: oneOf(refTemplates),

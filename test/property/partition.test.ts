@@ -8,13 +8,12 @@ import {
   combination,
   describeCombination,
 } from "./support/builder.ts";
-import { runProperty } from "./support/check.ts";
 import { lintInput, oneOf } from "./support/helpers.ts";
 import { expectedStateRule, partitionTemplate } from "./support/partition.ts";
 
 describe("property: state-setter rules partition one setter", () => {
   it("reports exactly the expected rule and nothing else", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         fc.record({
           trigger: oneOf(triggerSources),

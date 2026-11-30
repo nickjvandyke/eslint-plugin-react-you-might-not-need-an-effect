@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { tsContainers } from "./axes/containers.ts";
 import { tsPropShapes } from "./axes/property-access.ts";
 import { combination } from "./support/builder.ts";
-import { checkProgram, runProperty } from "./support/check.ts";
+import { checkProgram } from "./support/check.ts";
 import {
   asConstTemplate,
   passLiveTemplate,
@@ -12,7 +12,7 @@ import {
 
 describe("property: TypeScript type-only syntax", () => {
   it("does not count type-only references as runtime reads", () => {
-    runProperty(
+    fc.assert(
       fc.property(combination(), (input) => {
         checkProgram(
           typeOnlyTemplate,
@@ -25,7 +25,7 @@ describe("property: TypeScript type-only syntax", () => {
   });
 
   it("treats an as-const local object as data, not a parent value", () => {
-    runProperty(
+    fc.assert(
       fc.property(combination(), (input) => {
         checkProgram(
           asConstTemplate,
@@ -40,7 +40,7 @@ describe("property: TypeScript type-only syntax", () => {
 
 describe("property: TypeScript-only wrappers", () => {
   it("sees through assertions on props and on the component expression", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         combination({
           propShapes: tsPropShapes,

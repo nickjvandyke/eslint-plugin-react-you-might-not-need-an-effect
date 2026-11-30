@@ -7,7 +7,7 @@ import {
 } from "./axes/execution-boundaries.ts";
 import { opaqueStateShapes } from "./axes/state-declarations.ts";
 import { combination } from "./support/builder.ts";
-import { checkProgram, runProperty } from "./support/check.ts";
+import { checkProgram } from "./support/check.ts";
 import {
   cleanupBodyWrapper,
   cleanupTemplates,
@@ -20,7 +20,7 @@ import { oneOf } from "./support/helpers.ts";
 
 describe("property: deferred effect bodies suppress every finding", () => {
   it("reports nothing inside async and deferred callbacks", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         fc.record({
           template: oneOf(templates),
@@ -36,7 +36,7 @@ describe("property: deferred effect bodies suppress every finding", () => {
 
 describe("property: synchronous effect bodies preserve every finding", () => {
   it("keeps the diagnostic inside synchronous wrappers", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         fc.record({
           template: oneOf(templates),
@@ -52,7 +52,7 @@ describe("property: synchronous effect bodies preserve every finding", () => {
 
 describe("property: component boundaries", () => {
   it("skips containers that are not components or hooks", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         oneOf(containerBoundaryTemplates),
         combination({ containers: opaqueContainers }),
@@ -66,7 +66,7 @@ describe("property: component boundaries", () => {
 
 describe("property: state and setter shapes", () => {
   it("ignores reassignable let aliases", () => {
-    runProperty(
+    fc.assert(
       fc.property(combination({ stateShapes: opaqueStateShapes }), (input) => {
         checkProgram(templateFor("no-derived-state"), input, []);
       }),
@@ -76,7 +76,7 @@ describe("property: state and setter shapes", () => {
 
 describe("property: effect callback boundaries", () => {
   it("keeps callback parameters and render-time call results opaque", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         fc.record({
           template: oneOf(opaqueCallbackTemplates),
@@ -90,7 +90,7 @@ describe("property: effect callback boundaries", () => {
   });
 
   it("treats a cleanup return as a subscription", () => {
-    runProperty(
+    fc.assert(
       fc.property(
         fc.record({
           template: oneOf(cleanupTemplates),
