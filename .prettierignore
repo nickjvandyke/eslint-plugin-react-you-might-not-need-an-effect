@@ -1,4 +1,5 @@
 .prettierignore
+.editorconfig
 .gitignore
 .yarn
 .nvmrc
