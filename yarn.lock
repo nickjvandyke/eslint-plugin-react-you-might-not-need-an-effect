@@ -1328,7 +1328,7 @@ __metadata:
     fast-check: "npm:^4.11.0"
     globals: "npm:^16.2.0"
     lint-staged: "npm:^16.1.0"
-    oxlint: "npm:^1.91.0"
+    oxlint: "npm:1.91.0"
     prettier: "npm:^3.5.3"
     publint: "npm:^0.3.20"
     simple-git-hooks: "npm:^2.13.0"
@@ -1972,7 +1972,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"oxlint@npm:^1.91.0":
+"oxlint@npm:1.91.0":
   version: 1.91.0
   resolution: "oxlint@npm:1.91.0"
   dependencies:
