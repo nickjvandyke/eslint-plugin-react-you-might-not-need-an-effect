@@ -1,8 +1,6 @@
 import assert from "assert";
 import { describe, it } from "node:test";
-import { diagnostic, lint } from "./harness.ts";
-
-const js = String.raw;
+import { diagnostic, js, lint } from "./harness.ts";
 
 /**
  * Lints a program and fails with the code when analysis does not return.

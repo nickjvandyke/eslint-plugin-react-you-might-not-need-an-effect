@@ -8,6 +8,7 @@ import path from "node:path";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { js } from "../harness.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -18,7 +19,7 @@ const oxlintDirectory = path.dirname(require.resolve("oxlint/package.json"));
 const oxlintBin = path.join(oxlintDirectory, "bin", "oxlint");
 
 const pluginName = "eslint-plugin-react-you-might-not-need-an-effect";
-const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
 const config = `import plugin from "${pluginName}";
 import { defineConfig } from "oxlint";
@@ -29,8 +30,6 @@ export default defineConfig({
   env: { browser: true },
 });
 `;
-
-const js = String.raw;
 
 const javascriptCode = js`
   import { useEffect, useState } from "react";
@@ -66,7 +65,16 @@ const typescriptCode = js`
   }
 `;
 
-const lintWithOxlint = async (filename, code) => {
+interface OxlintDiagnostic {
+  code: string;
+  severity: string;
+  filename: string;
+}
+
+const lintWithOxlint = async (
+  filename: string,
+  code: string,
+): Promise<OxlintDiagnostic[]> => {
   const directory = await mkdtemp(path.join(tmpdir(), "oxlint-"));
 
   try {
@@ -102,7 +110,10 @@ const lintWithOxlint = async (filename, code) => {
   }
 };
 
-const findDerivedStateDiagnostic = (diagnostics, filename) => {
+const findDerivedStateDiagnostic = (
+  diagnostics: OxlintDiagnostic[],
+  filename: string,
+) => {
   const diagnostic = diagnostics.find(
     (d) => d.code === "react-you-might-not-need-an-effect(no-derived-state)",
   );

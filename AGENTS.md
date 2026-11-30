@@ -2,14 +2,14 @@
 
 ## Commands
 
-| Command             | What it runs                                                                   |
-| ------------------- | ------------------------------------------------------------------------------ |
-| `yarn build`        | `tsdown` — bundles `src/index.ts` → `dist/` (ESM + CJS + `.d.ts`)              |
-| `yarn typecheck`    | `tsgo` (not `tsc`)                                                             |
-| `yarn lint`         | `eslint` (flat config, `eslint.config.js`)                                     |
-| `yarn test`         | `node --import ./test/setup.ts --test "test/**/*.test.js" "test/**/*.test.ts"` |
-| `yarn format`       | `prettier --write .`                                                           |
-| `yarn format:check` | `prettier --check .`                                                           |
+| Command             | What it runs                                                      |
+| ------------------- | ----------------------------------------------------------------- |
+| `yarn build`        | `tsdown` — bundles `src/index.ts` → `dist/` (ESM + CJS + `.d.ts`) |
+| `yarn typecheck`    | `tsgo` (not `tsc`)                                                |
+| `yarn lint`         | `eslint` (flat config, `eslint.config.js`)                        |
+| `yarn test`         | `node --import ./test/setup.ts --test "test/**/*.test.{js,ts}"`   |
+| `yarn format`       | `prettier --write .`                                              |
+| `yarn format:check` | `prettier --check .`                                              |
 
 Pre-commit: `simple-git-hooks` → `lint-staged` → `prettier --write` on all staged files.
 
@@ -23,8 +23,8 @@ Run order (CI match): `typecheck → lint → format:check → build → test`
 - **Entry**: `src/index.ts` — exports a flat ESLint plugin with 4 configs: `recommended`, `strict`, `legacy-recommended`, `legacy-strict`.
 - **9 rules** in `src/rules/`, each a separate `.ts` file with a matching test in `test/rules/`.
 - **Utilities**: `src/util/ast.ts` (AST traversal, ref analysis, synchronous call chains), `src/util/typescript.ts` (TypeScript wrappers and type-only keys), `src/util/hooks.ts` (React hook and third-party effect detection), `src/util/components.ts` (component, HOC, and custom hook detection), `src/util/effect.ts` (effect function, deps, cleanup, subscription setters, and dependency-variable extraction), `src/util/state.ts` (state and setter detection), `src/util/reset.ts` (full state reset detection and trigger prop), `src/util/props.ts` (prop and external value detection), `src/util/refs.ts` (ref detection).
-- **Test pattern**: Rule semantics live in `test/rules/*.test.ts` with `RuleTester` from `eslint` + `plugin` from `../../src/index.ts`, and define `const js = String.raw` inline. Rule test files pass `{ ...plugin.configs.recommended, rules: {} }` to `RuleTester`. Syntax and boundary behavior is verified generatively in `test/property/*.test.ts`, not in `src/util/`.
-- **Integration tests**: `test/` also holds cross-cutting tests. `test/rules/*.test.ts` holds the per-rule semantics. `test/property/*.test.ts` (property-based tests with `fast-check`: transparent syntax must preserve diagnostics, opaque boundaries must suppress them, state-setter rules must partition; `oxlint.test.ts` repeats the rule templates through oxlint's in-process `RuleTester`), `test/effect-hooks.test.ts` (third-party effect hook lookup table), `test/edge-cases.test.ts` (fixed regressions and message-wording cases), `test/termination.test.ts` (deep call chains and call-graph cycles), `test/real-world.test.js` (recommended config on valid real-world code patterns), `test/config.test.js`, `test/oxlint.test.js` (runs the built plugin through the real Oxlint CLI, so it needs `yarn build` first), and `test/setup.ts`.
+- **Test pattern**: Rule semantics live in `test/rules/*.test.ts` with `ruleTester` and `error` from `test/rules/support.ts`, which configures `RuleTester` from `eslint` with `{ ...plugin.configs.recommended, rules: {} }`. The shared `js` alias (`String.raw`) lives in `test/harness.ts`. Syntax and boundary behavior is verified generatively in `test/property/*.test.ts`, not in `src/util/`.
+- **Integration tests**: `test/integration/` runs the plugin as a consumer: `config.test.ts` (flat and legacy config loading, severity), `real-world.test.ts` (recommended config on valid real-world code patterns), and `oxlint.test.ts` (runs the built plugin through the real Oxlint CLI, so it needs `yarn build` first). The rest of `test/` holds cross-cutting tests: `test/rules/*.test.ts` (per-rule semantics), `test/property/*.test.ts` (property-based tests with `fast-check`: transparent syntax must preserve diagnostics, opaque boundaries must suppress them, state-setter rules must partition; `oxlint.test.ts` repeats the rule templates through oxlint's in-process `RuleTester`), `test/effect-hooks.test.ts` (third-party effect hook lookup table), `test/edge-cases.test.ts` (fixed regressions and message-wording cases), `test/termination.test.ts` (deep call chains and call-graph cycles), and `test/setup.ts`.
 
 ## Key conventions
 
@@ -35,7 +35,7 @@ Run order (CI match): `typecheck → lint → format:check → build → test`
 - `useLayoutEffect` is intentionally excluded from all rules (considered a valid DOM-interaction effect).
 - `React.*` namespace calls (`React.useEffect`, `React.useState`) are supported alongside direct imports.
 - Renamed imports (`useState as stateUser`) are supported by resolving import bindings from `react`, `preact/hooks`, `preact/compat`, and `@wordpress/element`. Names that do not resolve to one of those imports fall back to name matching.
-- Test files in `test/rules/` import rule source with a `.ts` extension (ESM). Shared `js`, `error`, and `ruleTester` helpers live in `test/rules/support.ts`; do not redefine them per file.
+- Test files in `test/rules/` import rule source with a `.ts` extension (ESM). Shared `error` and `ruleTester` helpers live in `test/rules/support.ts`; do not redefine them per file. The shared `js` alias (`String.raw`) lives in `test/harness.ts`; import it, do not redefine it.
 - Syntax transforms and opaque boundaries belong in `test/property/*.test.ts`, split by invariant (`transparency`, `boundaries`, `partition`, `typescript`, `oxlint`). Invariant test files live at the root of `test/property/`. Generators and support live in subdirectories: `axes/` (one file per axis, named by the input dimension, never by `src/util` module) and `support/` (`builder.ts`, `check.ts`, `fixtures.ts`, `helpers.ts`, `oxlint.ts`, `partition.ts`). Support files are typechecked but not run as tests. Fixed lookup tables and regressions live in `test/effect-hooks.test.ts` and `test/edge-cases.test.ts`. Keep `src/util/` free of test files.
 - **Formatting**: single Prettier config — trailing commas everywhere.
 - `.gitignore` keeps `dist`, `node_modules`, `.yarn/*` (except patches/plugins/releases/sdks/versions).
@@ -57,7 +57,7 @@ One outcome can need several cases: reported and not reported, component and cus
 1. `test/rules/*.test.ts` holds rule semantics. Cover each distinct data source, dependency shape, cleanup behavior, and message format once. Keep one synchronous case and one asynchronous case per rule.
 2. `test/property/*.test.ts` holds syntax and traversal variation: aliases, hops, wrappers, IIFEs, containers, and globals. Do not repeat those variations in rule tests. `oxlint.test.ts` holds the parser dimension: it asserts the template's rule under oxlint's parser, one rule at a time.
 3. Keep a syntax test in a rule file only when that rule makes a different choice about that syntax. Mark the exception in `test/property/support/fixtures.ts` with the template's `expected(container)`.
-4. `test/effect-hooks.test.ts` holds only the third-party hook table. `test/edge-cases.test.ts` holds only fixed regressions that no property covers. Config loading, severity, and cross-rule precedence stay in `test/oxlint.test.js`, because oxlint's `RuleTester` runs one rule per case.
+4. `test/effect-hooks.test.ts` holds only the third-party hook table. `test/edge-cases.test.ts` holds only fixed regressions that no property covers. Config loading and severity stay in `test/integration/config.test.ts`. Cross-rule precedence stays in the rule tests and `test/property/partition.test.ts`, because oxlint's `RuleTester` runs one rule per case.
 5. If a rule test and a property test both fail on one change, they pin the same outcome. Delete the rule test. Keep the narrower one.
 6. Split a test file when one section outgrows the file's theme. Do not split by `src/util` module; these cases are cross-cutting.
 

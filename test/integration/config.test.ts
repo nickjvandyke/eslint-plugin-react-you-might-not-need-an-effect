@@ -1,9 +1,9 @@
 import { ESLint } from "eslint";
 import { LegacyESLint } from "eslint/use-at-your-own-risk";
-const js = String.raw;
 import assert from "assert";
 import { describe, it } from "node:test";
-import plugin from "../src/index.ts";
+import plugin from "../../src/index.ts";
+import { js } from "../harness.ts";
 
 describe("config", () => {
   const codeThatDerivesState = js`
@@ -19,8 +19,8 @@ describe("config", () => {
     };
   `;
 
-  ["flat", "legacy"].forEach((configType) => {
-    ["recommended", "strict"].forEach((severity) => {
+  (["flat", "legacy"] as const).forEach((configType) => {
+    (["recommended", "strict"] as const).forEach((severity) => {
       it(`${configType} - ${severity}`, async () => {
         const eslint =
           configType === "flat"

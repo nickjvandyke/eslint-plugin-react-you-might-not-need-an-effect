@@ -27,7 +27,7 @@ const isRuleName = (name: string): name is RuleName => name in plugin.rules;
  * asserts the template's rule reports exactly what the template expects.
  *
  * `RuleTester` runs one rule at a time. Config loading and the CLI stay in
- * `test/oxlint.test.js`; this checks the rule under a different AST producer.
+ * `test/integration/oxlint.test.ts`; this checks the rule under a different AST producer.
  */
 export const checkWithOxlint = (
   template: Template,

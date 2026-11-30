@@ -1,9 +1,13 @@
 import globals from "globals";
 import assert from "assert";
 import { describe, it } from "node:test";
-import { diagnostic, lint, lintMessages, type LintOptions } from "./harness.ts";
-
-const js = String.raw;
+import {
+  diagnostic,
+  js,
+  lint,
+  lintMessages,
+  type LintOptions,
+} from "./harness.ts";
 
 const configurations: [string, LintOptions][] = [
   ["without browser globals", {}],

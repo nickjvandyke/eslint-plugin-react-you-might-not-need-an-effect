@@ -6,6 +6,9 @@ import assert from "assert";
 export const linter = new Linter();
 export const rulePrefix = "react-you-might-not-need-an-effect";
 
+/** Syntax highlights test code snippets in editor. */
+export const js = String.raw;
+
 export type Diagnostic = Pick<
   LinterNamespace.LintMessage,
   "ruleId" | "messageId"
@@ -40,7 +43,7 @@ export const lintMessages = (
 const sortKey = ({ ruleId, messageId }: Diagnostic): string =>
   `${ruleId}/${messageId}`;
 
-export const sortDiagnostics = (diagnostics: Diagnostic[]): Diagnostic[] =>
+const sortDiagnostics = (diagnostics: Diagnostic[]): Diagnostic[] =>
   [...diagnostics].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 
 export const diagnostic = (rule: string, messageId: string): Diagnostic => ({
