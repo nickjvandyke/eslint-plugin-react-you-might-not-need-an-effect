@@ -1,19 +1,11 @@
-import { RuleTester } from "eslint";
-import plugin from "../index.ts";
-const js = String.raw;
+import rule from "../../src/rules/no-event-handler.ts";
+import { error, js, ruleTester } from "./support.ts";
 
-const error = (messageId, data) => [{ messageId, data }];
-
-import rule from "./no-event-handler.ts";
-
-new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
-  "no-event-handler",
-  rule,
-  {
-    valid: [
-      {
-        name: "Synchronizing with external system",
-        code: js`
+ruleTester.run("no-event-handler", rule, {
+  valid: [
+    {
+      name: "Synchronizing with external system",
+      code: js`
         function Search() {
           const [query, setQuery] = useState();
           const [results, setResults] = useState();
@@ -41,15 +33,15 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           )
         }
       `,
-      },
-    ],
-    invalid: [
-      {
-        // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/70
-        // The effect still reacts to the prop by conditionally writing to storage,
-        // so wrapping the prop in a validation call does not make it valid.
-        name: "Respond to prop passed to fn",
-        code: js`
+    },
+  ],
+  invalid: [
+    {
+      // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/70
+      // The effect still reacts to the prop by conditionally writing to storage,
+      // so wrapping the prop in a validation call does not make it valid.
+      name: "Respond to prop passed to fn",
+      code: js`
         import { useEffect } from 'react'
 
         export function useSaveReferralCode(refCode) {
@@ -59,12 +51,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [refCode])
         }
       `,
-        errors: error("avoidPropHandler", { name: "valid" }),
-      },
-      {
-        // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/70
-        name: "Respond to prop passed to fn in the condition",
-        code: js`
+      errors: error("avoidPropHandler", { name: "valid" }),
+    },
+    {
+      // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/70
+      name: "Respond to prop passed to fn in the condition",
+      code: js`
         import { useEffect } from 'react'
 
         export function useSaveReferralCode(refCode) {
@@ -73,12 +65,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [refCode])
         }
       `,
-        errors: error("avoidPropHandler", { name: "refCode" }),
-      },
-      {
-        // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/7
-        name: "Derived condition from state passed to functions",
-        code: js`
+      errors: error("avoidPropHandler", { name: "refCode" }),
+    },
+    {
+      // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/7
+      name: "Derived condition from state passed to functions",
+      code: js`
         function Klarna({ klarnaAppId }) {
           const [countryCode] = useState(qs.parse('countryCode=meow'));
           const klarnaEnabled = useSelector('store') && shouldEnable(countryCode);
@@ -88,11 +80,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [klarnaEnabled, klarnaAppId]);
         }
       `,
-        errors: error("avoidEventHandler", { name: "klarnaEnabled" }),
-      },
-      {
-        name: "Using props to handle an event and call an external function",
-        code: js`
+      errors: error("avoidEventHandler", { name: "klarnaEnabled" }),
+    },
+    {
+      name: "Using props to handle an event and call an external function",
+      code: js`
         function Form({ dataToSubmit }) {
           useEffect(() => {
             if (dataToSubmit) {
@@ -101,11 +93,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [dataToSubmit]);
         }
       `,
-        errors: error("avoidPropHandler", { name: "dataToSubmit" }),
-      },
-      {
-        name: "Using context to handle an event and call an external function",
-        code: js`
+      errors: error("avoidPropHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Using context to handle an event and call an external function",
+      code: js`
         function Form() {
           const { dataToSubmit } = useContext(FormContext);
 
@@ -116,11 +108,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [dataToSubmit]);
         }
       `,
-        errors: error("avoidPropHandler", { name: "dataToSubmit" }),
-      },
-      {
-        name: "Using state to handle an event and call an external function",
-        code: js`
+      errors: error("avoidPropHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Using state to handle an event and call an external function",
+      code: js`
         function Form() {
           const [name, setName] = useState();
           const [dataToSubmit, setDataToSubmit] = useState();
@@ -143,11 +135,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           )
         }
       `,
-        errors: error("avoidEventHandler", { name: "dataToSubmit" }),
-      },
-      {
-        name: "Using state to handle an event, empty deps",
-        code: js`
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Using state to handle an event, empty deps",
+      code: js`
         function Form() {
           const [dataToSubmit, setDataToSubmit] = useState();
 
@@ -158,11 +150,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-        errors: error("avoidEventHandler", { name: "dataToSubmit" }),
-      },
-      {
-        name: "Using state to handle an event and call a prop",
-        code: js`
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Using state to handle an event and call a prop",
+      code: js`
         function Form({ submitData }) {
           const [dataToSubmit, setDataToSubmit] = useState();
 
@@ -173,11 +165,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [dataToSubmit]);
         }
       `,
-        errors: error("avoidEventHandler", { name: "dataToSubmit" }),
-      },
-      {
-        name: "Early return in if test",
-        code: js`
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Early return in if test",
+      code: js`
         function Form() {
           const [dataToSubmit, setDataToSubmit] = useState();
 
@@ -188,11 +180,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [dataToSubmit]);
         }
       `,
-        errors: error("avoidEventHandler", { name: "dataToSubmit" }),
-      },
-      {
-        name: "Member access and double test in condition",
-        code: js`
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Member access and double test in condition",
+      code: js`
         function Form() {
           const [dataToSubmit, setDataToSubmit] = useState();
 
@@ -203,20 +195,20 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [dataToSubmit]);
         }
       `,
-        errors: [
-          {
-            messageId: "avoidEventHandler",
-            data: { name: "dataToSubmit" },
-          },
-          {
-            messageId: "avoidEventHandler",
-            data: { name: "dataToSubmit" },
-          },
-        ],
-      },
-      {
-        name: "Derived prop in multiple if tests",
-        code: js`
+      errors: [
+        {
+          messageId: "avoidEventHandler",
+          data: { name: "dataToSubmit" },
+        },
+        {
+          messageId: "avoidEventHandler",
+          data: { name: "dataToSubmit" },
+        },
+      ],
+    },
+    {
+      name: "Derived prop in multiple if tests",
+      code: js`
         import { useEffect } from "react";
 
         function Form({ value }) {
@@ -228,22 +220,22 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [derived]);
         }
       `,
-        errors: [
-          {
-            messageId: "avoidPropHandler",
-            data: { name: "derived" },
-            line: 8,
-          },
-          {
-            messageId: "avoidPropHandler",
-            data: { name: "derived" },
-            line: 9,
-          },
-        ],
-      },
-      {
-        name: "If test includes non-state",
-        code: js`
+      errors: [
+        {
+          messageId: "avoidPropHandler",
+          data: { name: "derived" },
+          line: 8,
+        },
+        {
+          messageId: "avoidPropHandler",
+          data: { name: "derived" },
+          line: 9,
+        },
+      ],
+    },
+    {
+      name: "If test includes non-state",
+      code: js`
         function Form() {
           const [dataToSubmit, setDataToSubmit] = useState();
 
@@ -254,8 +246,7 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [dataToSubmit]);
         }
       `,
-        errors: error("avoidEventHandler", { name: "dataToSubmit" }),
-      },
-    ],
-  },
-);
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+  ],
+});

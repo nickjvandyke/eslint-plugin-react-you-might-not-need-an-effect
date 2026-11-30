@@ -1,38 +1,30 @@
-import { RuleTester } from "eslint";
-import plugin from "../index.ts";
-const js = String.raw;
+import rule from "../../src/rules/no-external-store-subscription.ts";
+import { error, js, ruleTester } from "./support.ts";
 
-const error = (messageId, data) => [{ messageId, data }];
-
-import rule from "./no-external-store-subscription.ts";
-
-new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
-  "no-external-store-subscription",
-  rule,
-  {
-    valid: [
-      {
-        name: "No useEffect",
-        code: js`
+ruleTester.run("no-external-store-subscription", rule, {
+  valid: [
+    {
+      name: "No useEffect",
+      code: js`
         function C() {
           const [count, setCount] = useState(0);
           return <div>{count}</div>;
         }
       `,
-      },
-      {
-        name: "useEffect without cleanup, no state setter",
-        code: js`
+    },
+    {
+      name: "useEffect without cleanup, no state setter",
+      code: js`
         function C() {
           useEffect(() => {
             console.log('hello');
           }, []);
         }
       `,
-      },
-      {
-        name: "useEffect without cleanup, with state setter",
-        code: js`
+    },
+    {
+      name: "useEffect without cleanup, with state setter",
+      code: js`
         function C() {
           const [count, setCount] = useState(0);
           useEffect(() => {
@@ -40,10 +32,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-      {
-        name: "useEffect with cleanup but no synchronous state setter (setter only in callback)",
-        code: js`
+    },
+    {
+      name: "useEffect with cleanup but no synchronous state setter (setter only in callback)",
+      code: js`
         function C() {
           const [value, setValue] = useState(0);
           useEffect(() => {
@@ -54,10 +46,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-      {
-        name: "useEffect with cleanup and sync setter, but setter not referenced in cleanup",
-        code: js`
+    },
+    {
+      name: "useEffect with cleanup and sync setter, but setter not referenced in cleanup",
+      code: js`
         function C() {
           const [count, setCount] = useState(0);
           useEffect(() => {
@@ -67,10 +59,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-      {
-        name: "Fetching data with cleanup (ignore pattern)",
-        code: js`
+    },
+    {
+      name: "Fetching data with cleanup (ignore pattern)",
+      code: js`
         function C({ query }) {
           const [results, setResults] = useState([]);
           useEffect(() => {
@@ -82,10 +74,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [query]);
         }
       `,
-      },
-      {
-        name: "Store subscribe returns unsubscribe, no sync setter in body",
-        code: js`
+    },
+    {
+      name: "Store subscribe returns unsubscribe, no sync setter in body",
+      code: js`
         function useStoreValue(store) {
           const [value, setValue] = useState(store.get());
           useEffect(() => {
@@ -95,10 +87,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           return value;
         }
       `,
-      },
-      {
-        name: "Multiple setters, none connected to cleanup",
-        code: js`
+    },
+    {
+      name: "Multiple setters, none connected to cleanup",
+      code: js`
         function C() {
           const [a, setA] = useState(0);
           const [b, setB] = useState(0);
@@ -110,10 +102,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-      {
-        name: "Cleanup references a callback that doesn't touch the setter",
-        code: js`
+    },
+    {
+      name: "Cleanup references a callback that doesn't touch the setter",
+      code: js`
         function C() {
           const [isOnline, setIsOnline] = useState(true);
           useEffect(() => {
@@ -124,10 +116,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-      {
-        name: "Synchronous setter via .then (async, not sync)",
-        code: js`
+    },
+    {
+      name: "Synchronous setter via .then (async, not sync)",
+      code: js`
         function C() {
           const [data, setData] = useState(null);
           useEffect(() => {
@@ -136,10 +128,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-      {
-        name: "void expression wrapping synchronous setter, cleanup not connected",
-        code: js`
+    },
+    {
+      name: "void expression wrapping synchronous setter, cleanup not connected",
+      code: js`
         function C() {
           const [x, setX] = useState(0);
           useEffect(() => {
@@ -148,10 +140,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-      {
-        name: "Body setter and cleanup reference different setters of same component",
-        code: js`
+    },
+    {
+      name: "Body setter and cleanup reference different setters of same component",
+      code: js`
         function C() {
           const [a, setA] = useState(0);
           const [b, setB] = useState(0);
@@ -163,12 +155,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-    ],
-    invalid: [
-      {
-        name: "Canonical useOnlineStatus pattern from docs",
-        code: js`
+    },
+  ],
+  invalid: [
+    {
+      name: "Canonical useOnlineStatus pattern from docs",
+      code: js`
         function useOnlineStatus() {
           const [isOnline, setIsOnline] = useState(true);
           useEffect(() => {
@@ -186,11 +178,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           return isOnline;
         }
       `,
-        errors: error("avoidExternalStoreSubscription", { state: "isOnline" }),
-      },
-      {
-        name: "Setter referenced directly in cleanup",
-        code: js`
+      errors: error("avoidExternalStoreSubscription", { state: "isOnline" }),
+    },
+    {
+      name: "Setter referenced directly in cleanup",
+      code: js`
         function C() {
           const [isOnline, setIsOnline] = useState(true);
           useEffect(() => {
@@ -199,11 +191,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-        errors: error("avoidExternalStoreSubscription", { state: "isOnline" }),
-      },
-      {
-        name: "Handler referenced in cleanup calls the setter",
-        code: js`
+      errors: error("avoidExternalStoreSubscription", { state: "isOnline" }),
+    },
+    {
+      name: "Handler referenced in cleanup calls the setter",
+      code: js`
         function useStoreValue(store) {
           const [value, setValue] = useState(0);
           useEffect(() => {
@@ -215,11 +207,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           return value;
         }
       `,
-        errors: error("avoidExternalStoreSubscription", { state: "value" }),
-      },
-      {
-        name: "Multiple setters, one matching cleanup",
-        code: js`
+      errors: error("avoidExternalStoreSubscription", { state: "value" }),
+    },
+    {
+      name: "Multiple setters, one matching cleanup",
+      code: js`
         function C() {
           const [x, setX] = useState(0);
           const [y, setY] = useState(0);
@@ -237,14 +229,14 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-        errors: [
-          { messageId: "avoidExternalStoreSubscription", data: { state: "x" } },
-          { messageId: "avoidExternalStoreSubscription", data: { state: "y" } },
-        ],
-      },
-      {
-        name: "Multiple sync setters, cleanup references one via arrow body",
-        code: js`
+      errors: [
+        { messageId: "avoidExternalStoreSubscription", data: { state: "x" } },
+        { messageId: "avoidExternalStoreSubscription", data: { state: "y" } },
+      ],
+    },
+    {
+      name: "Multiple sync setters, cleanup references one via arrow body",
+      code: js`
         function C() {
           const [x, setX] = useState(0);
           const [y, setY] = useState(0);
@@ -257,13 +249,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-        errors: [
-          { messageId: "avoidExternalStoreSubscription", data: { state: "x" } },
-        ],
-      },
-      {
-        name: "Setter via callback setter (setX(c => ...)) both in body and cleanup",
-        code: js`
+      errors: [
+        { messageId: "avoidExternalStoreSubscription", data: { state: "x" } },
+      ],
+    },
+    {
+      name: "Setter via callback setter (setX(c => ...)) both in body and cleanup",
+      code: js`
         function C() {
           const [count, setCount] = useState(0);
           useEffect(() => {
@@ -272,8 +264,7 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-        errors: error("avoidExternalStoreSubscription", { state: "count" }),
-      },
-    ],
-  },
-);
+      errors: error("avoidExternalStoreSubscription", { state: "count" }),
+    },
+  ],
+});

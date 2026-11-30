@@ -1,29 +1,21 @@
-import { RuleTester } from "eslint";
-import plugin from "../index.ts";
-const js = String.raw;
+import rule from "../../src/rules/no-pass-live-state-to-parent.ts";
+import { error, js, ruleTester } from "./support.ts";
 
-const error = (messageId, data) => [{ messageId, data }];
-
-import rule from "./no-pass-live-state-to-parent.ts";
-
-new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
-  "no-pass-live-state-to-parent",
-  rule,
-  {
-    valid: [
-      {
-        name: "Pass literal value to prop callback",
-        code: js`
+ruleTester.run("no-pass-live-state-to-parent", rule, {
+  valid: [
+    {
+      name: "Pass literal value to prop callback",
+      code: js`
         const Child = ({ onTextChanged }) => {
           useEffect(() => {
             onTextChanged("Hello World");
           }, [onTextChanged]);
         }
       `,
-      },
-      {
-        name: "Pass live external state",
-        code: js`
+    },
+    {
+      name: "Pass live external state",
+      code: js`
         const Child = ({ onFetched }) => {
           const data = useSomeAPI();
 
@@ -32,23 +24,23 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [onFetched, data]);
         }
       `,
-      },
-      {
-        // No idea why someone would do this, but maybe there's a less contrived pattern.
-        // Plus the rule's message and linked docs only mention state - obviously you can't "lift" a prop.
-        name: "Pass prop to parent",
-        code: js`
+    },
+    {
+      // No idea why someone would do this, but maybe there's a less contrived pattern.
+      // Plus the rule's message and linked docs only mention state - obviously you can't "lift" a prop.
+      name: "Pass prop to parent",
+      code: js`
         const Child = ({ text, onTextChanged }) => {
           useEffect(() => {
             onTextChanged(text);
           }, [text, onTextChanged]);
         }
       `,
-      },
-      {
-        // Context values are owned by an ancestor, just like props.
-        name: "Pass context value to parent",
-        code: js`
+    },
+    {
+      // Context values are owned by an ancestor, just like props.
+      name: "Pass context value to parent",
+      code: js`
         const Child = ({ onTextChanged }) => {
           const text = useContext(TextContext);
 
@@ -57,10 +49,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [text, onTextChanged]);
         }
       `,
-      },
-      {
-        name: "No-arg prop callback",
-        code: js`
+    },
+    {
+      name: "No-arg prop callback",
+      code: js`
         function Form({ onClose }) {
           const [name, setName] = useState();
           const [isOpen, setIsOpen] = useState(true);
@@ -76,21 +68,21 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           )
         }
       `,
-      },
-      {
-        // This might be an anti-pattern in the first place...
-        name: "Prop getter",
-        code: js`
+    },
+    {
+      // This might be an anti-pattern in the first place...
+      name: "Prop getter",
+      code: js`
         function Child({ getData }) {
           useEffect(() => {
             console.log(getData());
           }, [getData]);
         }
       `,
-      },
-      {
-        name: "Pass ref to parent",
-        code: js`
+    },
+    {
+      name: "Pass ref to parent",
+      code: js`
         const Child = ({ onRef }) => {
           const ref = useRef();
 
@@ -101,12 +93,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           return <div ref={ref}>Child</div>;
         }
       `,
-      },
-    ],
-    invalid: [
-      {
-        name: "Pass live internal state",
-        code: js`
+    },
+  ],
+  invalid: [
+    {
+      name: "Pass live internal state",
+      code: js`
         const Child = ({ onTextChanged }) => {
           const [text, setText] = useState();
 
@@ -122,16 +114,16 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           );
         }
       `,
-        errors: [
-          {
-            message:
-              'Avoid passing live state to parents in an effect. Instead, lift "text" to the parent and pass it down to "Child" as a prop.',
-          },
-        ],
-      },
-      {
-        name: "Pass live internal state, empty deps",
-        code: js`
+      errors: [
+        {
+          message:
+            'Avoid passing live state to parents in an effect. Instead, lift "text" to the parent and pass it down to "Child" as a prop.',
+        },
+      ],
+    },
+    {
+      name: "Pass live internal state, empty deps",
+      code: js`
         const Child = ({ onTextChanged }) => {
           const [text, setText] = useState();
 
@@ -140,14 +132,14 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-        errors: error("avoidPassingLiveStateToParentInComponent", {
-          state: '"text"',
-          name: '"Child"',
-        }),
-      },
-      {
-        name: "Pass live derived internal state in custom hook",
-        code: js`
+      errors: error("avoidPassingLiveStateToParentInComponent", {
+        state: '"text"',
+        name: '"Child"',
+      }),
+    },
+    {
+      name: "Pass live derived internal state in custom hook",
+      code: js`
         const useCustomHook = ({ onTextChanged }) => {
           const [text, setText] = useState();
 
@@ -156,16 +148,16 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [onTextChanged, text]);
         }
       `,
-        errors: [
-          {
-            message:
-              'Avoid passing live state to parents in an effect. Instead, return "text" from "useCustomHook".',
-          },
-        ],
-      },
-      {
-        name: "Pass live internal state AND external state",
-        code: js`
+      errors: [
+        {
+          message:
+            'Avoid passing live state to parents in an effect. Instead, return "text" from "useCustomHook".',
+        },
+      ],
+    },
+    {
+      name: "Pass live internal state AND external state",
+      code: js`
         const Child = ({ onTextChanged }) => {
           const [text, setText] = useState();
           const data = useSomeAPI();
@@ -175,14 +167,14 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [onTextChanged, text, data]);
         }
       `,
-        errors: error("avoidPassingLiveStateToParentInComponent", {
-          state: '"text"',
-          name: '"Child"',
-        }),
-      },
-      {
-        name: "Pass live derived internal state",
-        code: js`
+      errors: error("avoidPassingLiveStateToParentInComponent", {
+        state: '"text"',
+        name: '"Child"',
+      }),
+    },
+    {
+      name: "Pass live derived internal state",
+      code: js`
         const Child = ({ onTextChanged }) => {
           const [text, setText] = useState();
 
@@ -192,14 +184,14 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [onTextChanged, text]);
         }
       `,
-        errors: error("avoidPassingLiveStateToParentInComponent", {
-          state: '"text"',
-          name: '"Child"',
-        }),
-      },
-      {
-        name: "Pass final internal state",
-        code: js`
+      errors: error("avoidPassingLiveStateToParentInComponent", {
+        state: '"text"',
+        name: '"Child"',
+      }),
+    },
+    {
+      name: "Pass final internal state",
+      code: js`
         function Form({ onSubmit }) {
           const [dataToSubmit, setDataToSubmit] = useState();
 
@@ -210,14 +202,14 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [dataToSubmit]);
         }
       `,
-        errors: error("avoidPassingLiveStateToParentInComponent", {
-          state: '"dataToSubmit"',
-          name: '"Form"',
-        }),
-      },
-      {
-        name: "Pass multiple live internal state",
-        code: js`
+      errors: error("avoidPassingLiveStateToParentInComponent", {
+        state: '"dataToSubmit"',
+        name: '"Form"',
+      }),
+    },
+    {
+      name: "Pass multiple live internal state",
+      code: js`
         const Child = ({ onChanged }) => {
           const [text, setText] = useState();
           const [count, setCount] = useState(0);
@@ -227,16 +219,16 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [onChanged, text, count]);
         }
       `,
-        errors: [
-          {
-            message:
-              'Avoid passing live state to parents in an effect. Instead, lift "text" and "count" to the parent and pass it down to "Child" as a prop.',
-          },
-        ],
-      },
-      {
-        name: "Pass live internal state via context callback",
-        code: js`
+      errors: [
+        {
+          message:
+            'Avoid passing live state to parents in an effect. Instead, lift "text" and "count" to the parent and pass it down to "Child" as a prop.',
+        },
+      ],
+    },
+    {
+      name: "Pass live internal state via context callback",
+      code: js`
         const Child = () => {
           const { onTextChanged } = useContext(ChildContext);
           const [text, setText] = useState();
@@ -246,11 +238,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [onTextChanged, text]);
         }
       `,
-        errors: error("avoidPassingLiveStateToParentInComponent", {
-          state: '"text"',
-          name: '"Child"',
-        }),
-      },
-    ],
-  },
-);
+      errors: error("avoidPassingLiveStateToParentInComponent", {
+        state: '"text"',
+        name: '"Child"',
+      }),
+    },
+  ],
+});

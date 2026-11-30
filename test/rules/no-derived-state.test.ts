@@ -1,19 +1,11 @@
-import { RuleTester } from "eslint";
-import plugin from "../index.ts";
-const js = String.raw;
+import rule from "../../src/rules/no-derived-state.ts";
+import { error, js, ruleTester } from "./support.ts";
 
-const error = (messageId, data) => [{ messageId, data }];
-
-import rule from "./no-derived-state.ts";
-
-new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
-  "no-derived-state",
-  rule,
-  {
-    valid: [
-      {
-        name: "Compute in render from internal state",
-        code: js`
+ruleTester.run("no-derived-state", rule, {
+  valid: [
+    {
+      name: "Compute in render from internal state",
+      code: js`
         function Form() {
           const [firstName, setFirstName] = useState('Nick');
           const [lastName, setLastName] = useState('van Dyke');
@@ -21,18 +13,18 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           const fullName = firstName + ' ' + lastName;
         }
       `,
-      },
-      {
-        name: "Compute in render from props",
-        code: js`
+    },
+    {
+      name: "Compute in render from props",
+      code: js`
         function Form({ firstName, lastName }) {
           const fullName = firstName + ' ' + lastName;
         }
       `,
-      },
-      {
-        name: "Set to literal on external state change",
-        code: js`
+    },
+    {
+      name: "Set to literal on external state change",
+      code: js`
         function Feed() {
           const { data: posts } = useQuery('/posts');
           const [scrollPosition, setScrollPosition] = useState(0);
@@ -42,12 +34,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [posts]);
         }
       `,
-      },
-      {
-        name: "Adjust state to a value that is not in the dependencies",
-        // The value is available during render, but the effect does not react
-        // to it. `no-adjust-state-on-prop-change` handles this case.
-        code: js`
+    },
+    {
+      name: "Adjust state to a value that is not in the dependencies",
+      // The value is available during render, but the effect does not react
+      // to it. `no-adjust-state-on-prop-change` handles this case.
+      code: js`
         function List({ items }) {
           const [selection, setSelection] = useState();
           const { data: externalData } = useDataSource();
@@ -57,11 +49,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [items]);
         }
       `,
-      },
-      {
-        name: "Set to a ref value in the dependencies",
-        // `ref.current` is only updated after render, so it is not render-safe.
-        code: js`
+    },
+    {
+      name: "Set to a ref value in the dependencies",
+      // `ref.current` is only updated after render, so it is not render-safe.
+      code: js`
         function Element() {
           const ref = useRef();
           const [width, setWidth] = useState(0);
@@ -71,13 +63,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [ref]);
         }
       `,
-      },
-      {
-        // Without a dependency array there is no reactive value to compare
-        // against. `no-initialize-state` covers mount-only effects, and users
-        // are expected to enable `react-hooks/exhaustive-deps` for the rest.
-        name: "No dependency array",
-        code: js`
+    },
+    {
+      // Without a dependency array there is no reactive value to compare
+      // against. `no-initialize-state` covers mount-only effects, and users
+      // are expected to enable `react-hooks/exhaustive-deps` for the rest.
+      name: "No dependency array",
+      code: js`
         function DoubleCounter() {
           const [count, setCount] = useState(0);
           const [doubleCount, setDoubleCount] = useState(0);
@@ -87,11 +79,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           });
         }
       `,
-      },
-      {
-        // The plugin config does not define browser globals, so `window` is unresolved.
-        name: "Set to unresolved global (external state)",
-        code: js`
+    },
+    {
+      // The plugin config does not define browser globals, so `window` is unresolved.
+      name: "Set to unresolved global (external state)",
+      code: js`
         function WindowSize() {
           const [width, setWidth] = useState(0);
 
@@ -100,10 +92,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [window.innerWidth]);
         }
       `,
-      },
-      {
-        name: "Fetch external state on mount",
-        code: js`
+    },
+    {
+      name: "Fetch external state on mount",
+      code: js`
         function Todos() {
           const [todos, setTodos] = useState([]);
 
@@ -114,10 +106,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, []);
         }
       `,
-      },
-      {
-        name: "Sync external state",
-        code: js`
+    },
+    {
+      name: "Sync external state",
+      code: js`
         function Search() {
           const [query, setQuery] = useState();
           const [results, setResults] = useState();
@@ -129,13 +121,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [query]);
         }
       `,
-      },
-      {
-        // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/35
-        // While it *could* be an anti-pattern or unnecessary, effects *are* meant to synchronize systems.
-        // So we guess that a "subscription effect" is usually valid, or may be more readable.
-        name: "Synchronize internal state",
-        code: js`
+    },
+    {
+      // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/35
+      // While it *could* be an anti-pattern or unnecessary, effects *are* meant to synchronize systems.
+      // So we guess that a "subscription effect" is usually valid, or may be more readable.
+      name: "Synchronize internal state",
+      code: js`
         function Component() {
           const [name, setName] = useState();
           const [model] = useState(
@@ -148,10 +140,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [model, name]);
         }
       `,
-      },
-      {
-        name: "Subscribe to external state",
-        code: js`
+    },
+    {
+      name: "Subscribe to external state",
+      code: js`
         import { subscribeToStatus } from 'library';
 
         function Status({ topic }) {
@@ -168,10 +160,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           return <div>{status}</div>;
         }
       `,
-      },
-      {
-        name: "From props via impure derived setter",
-        code: js`
+    },
+    {
+      name: "From props via impure derived setter",
+      code: js`
         function DoubleCounter({ count }) {
           const [doubleCount, setDoubleCount] = useState(0);
 
@@ -185,10 +177,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-      },
-      {
-        name: "Via impure promise global function",
-        code: js`
+    },
+    {
+      name: "Via impure promise global function",
+      code: js`
         function Counter({ count }) {
           const [multipliedCount, setMultipliedCount] = useState();
 
@@ -199,10 +191,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-      },
-      {
-        name: "Mutate internal state",
-        code: js`
+    },
+    {
+      name: "Mutate internal state",
+      code: js`
         function DoubleList() {
           const [list, setList] = useState([]);
           const [doubleList, setDoubleList] = useState([]);
@@ -212,13 +204,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [list]);
         }
       `,
-      },
-      // False negatives from ignoring CallExpression arguments — the rule no longer traces state through fn args
-    ],
-    invalid: [
-      {
-        name: "Set to external state",
-        code: js`
+    },
+    // False negatives from ignoring CallExpression arguments — the rule no longer traces state through fn args
+  ],
+  invalid: [
+    {
+      name: "Set to external state",
+      code: js`
         function Feed() {
           const { data: posts } = useQuery('/posts');
           const [selectedPost, setSelectedPost] = useState();
@@ -228,11 +220,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [posts]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "selectedPost" }),
-      },
-      {
-        name: "From a prop when state and prop are dependencies",
-        code: js`
+      errors: error("avoidDerivedState", { state: "selectedPost" }),
+    },
+    {
+      name: "From a prop when state and prop are dependencies",
+      code: js`
         function Component({ value }) {
           const [state, setState] = useState();
 
@@ -241,11 +233,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [state, value]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "state" }),
-      },
-      {
-        name: "From a custom hook value",
-        code: js`
+      errors: error("avoidDerivedState", { state: "state" }),
+    },
+    {
+      name: "From a custom hook value",
+      code: js`
         function Search() {
           const [params] = useSearchParams();
           const [query, setQuery] = useState();
@@ -255,11 +247,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [params]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "query" }),
-      },
-      {
-        name: "From internal state",
-        code: js`
+      errors: error("avoidDerivedState", { state: "query" }),
+    },
+    {
+      name: "From internal state",
+      code: js`
         function Form() {
           const [firstName, setFirstName] = useState('Nick');
           const [lastName, setLastName] = useState('van Dyke');
@@ -268,11 +260,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           useEffect(() => setFullName(firstName + ' ' + lastName), [firstName, lastName]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "fullName" }),
-      },
-      {
-        name: "From internal state and external state",
-        code: js`
+      errors: error("avoidDerivedState", { state: "fullName" }),
+    },
+    {
+      name: "From internal state and external state",
+      code: js`
         import { usePrefix } from 'library';
 
         function Component() {
@@ -286,11 +278,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [prefix, name])
         }
       `,
-        errors: error("avoidDerivedState", { state: "prefixedName" }),
-      },
-      {
-        name: "From props",
-        code: js`
+      errors: error("avoidDerivedState", { state: "prefixedName" }),
+    },
+    {
+      name: "From props",
+      code: js`
         function Form({ firstName, lastName }) {
           const [fullName, setFullName] = useState('');
 
@@ -299,11 +291,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [firstName, lastName]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "fullName" }),
-      },
-      {
-        name: "From props via method",
-        code: js`
+      errors: error("avoidDerivedState", { state: "fullName" }),
+    },
+    {
+      name: "From props via method",
+      code: js`
         function DoubleList({ list }) {
           const [doubleList, setDoubleList] = useState([]);
 
@@ -312,11 +304,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [list]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "doubleList" }),
-      },
-      {
-        name: "From internal state via method",
-        code: js`
+      errors: error("avoidDerivedState", { state: "doubleList" }),
+    },
+    {
+      name: "From internal state via method",
+      code: js`
         function DoubleList() {
           const [list, setList] = useState([]);
           const [doubleList, setDoubleList] = useState([]);
@@ -326,12 +318,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [list]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "doubleList" }),
-      },
-      {
-        // Verifies that we don't check for upstream state and props in isolation
-        name: "From props and internal state",
-        code: js`
+      errors: error("avoidDerivedState", { state: "doubleList" }),
+    },
+    {
+      // Verifies that we don't check for upstream state and props in isolation
+      name: "From props and internal state",
+      code: js`
         function Form({ title }) {
           const [name, setName] = useState('Dwayne');
           const [fullName, setFullName] = useState('');
@@ -341,11 +333,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [title, name]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "fullName" }),
-      },
-      {
-        name: "From props via callback setter",
-        code: js`
+      errors: error("avoidDerivedState", { state: "fullName" }),
+    },
+    {
+      name: "From props via callback setter",
+      code: js`
         import { useState, useEffect } from 'react';
 
         function CountAccumulator({ count }) {
@@ -356,11 +348,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "total" }),
-      },
-      {
-        name: "Partially update complex state from props",
-        code: js`
+      errors: error("avoidDerivedState", { state: "total" }),
+    },
+    {
+      name: "Partially update complex state from props",
+      code: js`
         function Form({ firstName, lastName }) {
           const [formData, setFormData] = useState({
             title: 'Dr.',
@@ -375,11 +367,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [firstName, lastName, formData]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "formData" }),
-      },
-      {
-        name: "Partially update complex state from props via callback setter",
-        code: js`
+      errors: error("avoidDerivedState", { state: "formData" }),
+    },
+    {
+      name: "Partially update complex state from props via callback setter",
+      code: js`
         function Form({ firstName, lastName }) {
           const [formData, setFormData] = useState({
             title: 'Dr.',
@@ -394,11 +386,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [firstName, lastName]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "formData" }),
-      },
-      {
-        name: "Derived state in larger, otherwise legit effect",
-        code: js`
+      errors: error("avoidDerivedState", { state: "formData" }),
+    },
+    {
+      name: "Derived state in larger, otherwise legit effect",
+      code: js`
         function Form() {
           const [firstName, setFirstName] = useState('Nick');
           const [lastName, setLastName] = useState('van Dyke');
@@ -411,13 +403,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [firstName, lastName]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "fullName" }),
-      },
-      {
-        // It's not technically a pure function since it closes over state,
-        // but it's pure relative to the React component.
-        name: "Set to result of semi-pure local ArrowFunctionExpression",
-        code: js`
+      errors: error("avoidDerivedState", { state: "fullName" }),
+    },
+    {
+      // It's not technically a pure function since it closes over state,
+      // but it's pure relative to the React component.
+      name: "Set to result of semi-pure local ArrowFunctionExpression",
+      code: js`
         function Form() {
           const [firstName, setFirstName] = useState('Dwayne');
           const [lastName, setLastName] = useState('The Rock');
@@ -430,13 +422,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [firstName, lastName]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "fullName" }),
-      },
-      {
-        // The written value comes from a call argument, no matter how many
-        // variables sit between the dependency and the setter.
-        name: "From internal state via a call result variable",
-        code: js`
+      errors: error("avoidDerivedState", { state: "fullName" }),
+    },
+    {
+      // The written value comes from a call argument, no matter how many
+      // variables sit between the dependency and the setter.
+      name: "From internal state via a call result variable",
+      code: js`
         function Counter() {
           const [count, setCount] = useState(0);
           const [countJson, setCountJson] = useState();
@@ -447,13 +439,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "countJson" }),
-      },
-      {
-        // Arguments of a call written to state are data, even when the callee
-        // is imported and its implementation is unavailable.
-        name: "From internal state via external function",
-        code: js`
+      errors: error("avoidDerivedState", { state: "countJson" }),
+    },
+    {
+      // Arguments of a call written to state are data, even when the callee
+      // is imported and its implementation is unavailable.
+      name: "From internal state via external function",
+      code: js`
         import { computeName } from 'library';
 
         function Component() {
@@ -466,11 +458,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [firstName, lastName])
         }
       `,
-        errors: error("avoidDerivedState", { state: "fullName" }),
-      },
-      {
-        name: "Bare return is not treated as a cleanup function",
-        code: js`
+      errors: error("avoidDerivedState", { state: "fullName" }),
+    },
+    {
+      name: "Bare return is not treated as a cleanup function",
+      code: js`
         function Form({ firstName, lastName }) {
           const [fullName, setFullName] = useState('');
 
@@ -480,11 +472,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [firstName, lastName]);
         }
       `,
-        errors: error("avoidDerivedState", { state: "fullName" }),
-      },
-      {
-        name: "Reports each derived state update in one effect",
-        code: js`
+      errors: error("avoidDerivedState", { state: "fullName" }),
+    },
+    {
+      name: "Reports each derived state update in one effect",
+      code: js`
         function C() {
           const [count, setCount] = useState(0);
           const [double, setDouble] = useState(0);
@@ -496,11 +488,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-        errors: [
-          { messageId: "avoidDerivedState", data: { state: "double" } },
-          { messageId: "avoidDerivedState", data: { state: "triple" } },
-        ],
-      },
-    ],
-  },
-);
+      errors: [
+        { messageId: "avoidDerivedState", data: { state: "double" } },
+        { messageId: "avoidDerivedState", data: { state: "triple" } },
+      ],
+    },
+  ],
+});

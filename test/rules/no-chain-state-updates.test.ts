@@ -1,19 +1,11 @@
-import { RuleTester } from "eslint";
-import plugin from "../index.ts";
-const js = String.raw;
+import rule from "../../src/rules/no-chain-state-updates.ts";
+import { error, js, ruleTester } from "./support.ts";
 
-const error = (messageId, data) => [{ messageId, data }];
-
-import rule from "./no-chain-state-updates.ts";
-
-new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
-  "no-chain-state-updates",
-  rule,
-  {
-    valid: [
-      {
-        name: "Set state to literal when props change",
-        code: js`
+ruleTester.run("no-chain-state-updates", rule, {
+  valid: [
+    {
+      name: "Set state to literal when props change",
+      code: js`
         function List({ items }) {
           const [selection, setSelection] = useState();
 
@@ -22,10 +14,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [items]);
         }
       `,
-      },
-      {
-        name: "Set state to derived internal state when internal state changes",
-        code: js`
+    },
+    {
+      name: "Set state to derived internal state when internal state changes",
+      code: js`
         function Counter() {
           const [count, setCount] = useState(0);
           const [doubleCount, setDoubleCount] = useState(0);
@@ -35,10 +27,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-      },
-      {
-        name: "Set state to literal when external state changes",
-        code: js`
+    },
+    {
+      name: "Set state to literal when external state changes",
+      code: js`
         function Feed() {
           const { data: posts } = useQuery('/posts');
           const [scrollPosition, setScrollPosition] = useState(0);
@@ -48,10 +40,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [posts]);
         }
       `,
-      },
-      {
-        name: "Synchronize internal state with literal",
-        code: js`
+    },
+    {
+      name: "Synchronize internal state with literal",
+      code: js`
         function Component() {
           const [isMounted, setIsMounted] = useState(false);
 
@@ -61,10 +53,10 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [setIsMounted]);
         }
       `,
-      },
-      {
-        name: "Set state to internal plus external state",
-        code: js`
+    },
+    {
+      name: "Set state to internal plus external state",
+      code: js`
         function Game() {
           const [round, setRound] = useState(1);
           const [isGameOver, setIsGameOver] = useState(false);
@@ -75,11 +67,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [round, players]);
         }
       `,
-      },
-      {
-        // The plugin config does not define browser globals, so `navigator` is unresolved.
-        name: "Set to unresolved global when it changes",
-        code: js`
+    },
+    {
+      // The plugin config does not define browser globals, so `navigator` is unresolved.
+      name: "Set to unresolved global when it changes",
+      code: js`
         function OnlineStatus() {
           const [online, setOnline] = useState(true);
 
@@ -88,12 +80,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [navigator.onLine]);
         }
       `,
-      },
-      {
-        // `count` is read inside a call argument written to state.
-        // `no-derived-state` owns this case, and this rule must not report it too.
-        name: "Set state to a value derived through a call argument",
-        code: js`
+    },
+    {
+      // `count` is read inside a call argument written to state.
+      // `no-derived-state` owns this case, and this rule must not report it too.
+      name: "Set state to a value derived through a call argument",
+      code: js`
         function Counter() {
           const [count, setCount] = useState(0);
           const [countJson, setCountJson] = useState();
@@ -103,12 +95,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-      },
-      {
-        // `players` is written from a dependency, so this is derived state.
-        // `no-derived-state` reports it, and this rule must not report it too.
-        name: "Set state to external state in the dependencies when internal state changes",
-        code: js`
+    },
+    {
+      // `players` is written from a dependency, so this is derived state.
+      // `no-derived-state` reports it, and this rule must not report it too.
+      name: "Set state to external state in the dependencies when internal state changes",
+      code: js`
         function Game() {
           const [round, setRound] = useState(1);
           const [isGameOver, setIsGameOver] = useState(false);
@@ -121,12 +113,12 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [round, players]);
         }
       `,
-      },
-      {
-        // `value` is a dependency, so `no-derived-state` reports it.
-        // Both rules must not report the same call.
-        name: "Set state to a prop when state and prop are dependencies",
-        code: js`
+    },
+    {
+      // `value` is a dependency, so `no-derived-state` reports it.
+      // Both rules must not report the same call.
+      name: "Set state to a prop when state and prop are dependencies",
+      code: js`
         function Component({ value }) {
           const [state, setState] = useState();
 
@@ -135,14 +127,14 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [state, value]);
         }
       `,
-      },
-    ],
-    invalid: [
-      {
-        // `posts` is read inside a call argument in the dependency array.
-        // Arguments are data, so the state dependency is found.
-        name: "JSON.stringifying internal state in deps",
-        code: js`
+    },
+  ],
+  invalid: [
+    {
+      // `posts` is read inside a call argument in the dependency array.
+      // Arguments are data, so the state dependency is found.
+      name: "JSON.stringifying internal state in deps",
+      code: js`
         function Feed() {
           const [posts, setPosts] = useState([]);
           const [scrollPosition, setScrollPosition] = useState(0);
@@ -152,11 +144,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [JSON.stringify(posts)]);
         }
       `,
-        errors: error("avoidChainingStateUpdates", { state: "scrollPosition" }),
-      },
-      {
-        name: "Set state to literal when internal state changes",
-        code: js`
+      errors: error("avoidChainingStateUpdates", { state: "scrollPosition" }),
+    },
+    {
+      name: "Set state to literal when internal state changes",
+      code: js`
         function Game() {
           const [round, setRound] = useState(1);
           const [isGameOver, setIsGameOver] = useState(false);
@@ -168,11 +160,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [round]);
         }
       `,
-        errors: error("avoidChainingStateUpdates", { state: "isGameOver" }),
-      },
-      {
-        name: "Set state to literal when internal or external state changes",
-        code: js`
+      errors: error("avoidChainingStateUpdates", { state: "isGameOver" }),
+    },
+    {
+      name: "Set state to literal when internal or external state changes",
+      code: js`
         function Game() {
           const [round, setRound] = useState(1);
           const [isGameOver, setIsGameOver] = useState(false);
@@ -185,11 +177,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [round, players]);
         }
       `,
-        errors: error("avoidChainingStateUpdates", { state: "isGameOver" }),
-      },
-      {
-        name: "In an otherwise valid effect",
-        code: js`
+      errors: error("avoidChainingStateUpdates", { state: "isGameOver" }),
+    },
+    {
+      name: "In an otherwise valid effect",
+      code: js`
         function MyComponent() {
           const [state, setState] = useState();
           const [otherState, setOtherState] = useState('Meow');
@@ -200,13 +192,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [otherState]);
         }
       `,
-        errors: error("avoidChainingStateUpdates", { state: "state" }),
-      },
-      {
-        // The unrelated call reads state, but that state is not written by the
-        // setter. Only the setter's own arguments count as written values.
-        name: "Wrapper setter with an unrelated state read",
-        code: js`
+      errors: error("avoidChainingStateUpdates", { state: "state" }),
+    },
+    {
+      // The unrelated call reads state, but that state is not written by the
+      // setter. Only the setter's own arguments count as written values.
+      name: "Wrapper setter with an unrelated state read",
+      code: js`
         function MyComponent() {
           const [count, setCount] = useState(0);
           const [selection, setSelection] = useState();
@@ -222,11 +214,11 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-        errors: error("avoidChainingStateUpdates", { state: "selection" }),
-      },
-      {
-        name: "Reports each chained state update in one effect",
-        code: js`
+      errors: error("avoidChainingStateUpdates", { state: "selection" }),
+    },
+    {
+      name: "Reports each chained state update in one effect",
+      code: js`
         function C() {
           const [count, setCount] = useState(0);
           const [isEven, setIsEven] = useState(false);
@@ -238,14 +230,13 @@ new RuleTester({ ...plugin.configs.recommended, rules: {} }).run(
           }, [count]);
         }
       `,
-        errors: [
-          { messageId: "avoidChainingStateUpdates", data: { state: "isEven" } },
-          {
-            messageId: "avoidChainingStateUpdates",
-            data: { state: "isPositive" },
-          },
-        ],
-      },
-    ],
-  },
-);
+      errors: [
+        { messageId: "avoidChainingStateUpdates", data: { state: "isEven" } },
+        {
+          messageId: "avoidChainingStateUpdates",
+          data: { state: "isPositive" },
+        },
+      ],
+    },
+  ],
+});
