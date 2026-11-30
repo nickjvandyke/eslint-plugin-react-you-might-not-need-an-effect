@@ -355,4 +355,45 @@ describe("message wording", () => {
       'Instead, adjust "selection" directly during render, or refactor your state to avoid this need entirely.';
     assert.strictEqual(message?.message, expected, code);
   });
+
+  it("does not double-quote a setter argument", () => {
+    const code = js`
+      function C() {
+        const [state, setState] = useState();
+
+        useEffect(() => {
+          setState("Hello World");
+        }, []);
+      }
+    `;
+    const [message] = lintMessages(code);
+    const expected =
+      'Avoid initializing state in an effect. Instead, initialize "state" ' +
+      'with useState("Hello World") and remove this setter call. ' +
+      'For SSR hydration, prefer "useSyncExternalStore".';
+    assert.strictEqual(message?.message, expected, code);
+  });
+
+  it("keeps a multi-line setter argument on one line", () => {
+    const code = js`
+      function C() {
+        const [state, setState] = useState();
+
+        useEffect(() => {
+          setState({
+            a: 1,
+            b: 2,
+          });
+        }, []);
+      }
+    `;
+    const [message] = lintMessages(code);
+    assert.ok(message, "expected one diagnostic");
+    assert.strictEqual(
+      message.message.includes("useState({ a: 1, b: 2, })"),
+      true,
+      message.message,
+    );
+    assert.strictEqual(message.message.includes("\n"), false);
+  });
 });

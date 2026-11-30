@@ -342,7 +342,7 @@ function Component() {
   const [state, setState] = useState();
 
   useEffect(() => {
-    // ❌ Avoid initializing state in an effect. Instead, initialize "state"'s "useState()" with "Hello World". For SSR hydration, prefer "useSyncExternalStore".
+    // ❌ Avoid initializing state in an effect. Instead, initialize "state" with useState("Hello World") and remove this setter call. For SSR hydration, prefer "useSyncExternalStore".
     // 📖 tkdodo.eu/blog/avoiding-hydration-mismatches-with-use-sync-external-store
     setState("Hello World");
   }, []);

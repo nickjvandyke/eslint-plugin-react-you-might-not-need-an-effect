@@ -1,6 +1,7 @@
 import type { Rule } from "eslint";
 import { getCallExpr, getUpstreamRefs, isSynchronous } from "../util/ast.ts";
 import { getEffect, getSubscribedStateSetters } from "../util/effect.ts";
+import { formatExpression } from "../util/messages.ts";
 import {
   getStateName,
   isStateSetter,
@@ -17,7 +18,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidInitializingState:
-        'Avoid initializing state in an effect. Instead, initialize "{{state}}"\'s "useState()" with "{{arguments}}". For SSR hydration, prefer "useSyncExternalStore".',
+        'Avoid initializing state in an effect. Instead, initialize "{{state}}" with useState({{arguments}}) and remove this setter call. For SSR hydration, prefer "useSyncExternalStore".',
     },
   },
   create: (context) => ({
@@ -50,8 +51,10 @@ const rule: Rule.RuleModule = {
           const stateName = getStateName(context, ref);
           if (!stateName) return;
           let argumentText = "undefined";
-          if (callExpr?.arguments[0]) {
-            argumentText = context.sourceCode.getText(callExpr.arguments[0]);
+          if (callExpr.arguments[0]) {
+            argumentText = formatExpression(
+              context.sourceCode.getText(callExpr.arguments[0]),
+            );
           }
 
           context.report({
