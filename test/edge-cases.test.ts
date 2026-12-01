@@ -351,8 +351,10 @@ describe("message wording", () => {
     `;
     const [message] = lintMessages(code);
     const expected =
-      'Avoid adjusting state when "value0" and "value1" and "value2" changes. ' +
-      'Instead, adjust "selection" directly during render, or refactor your state to avoid this need entirely.';
+      'Avoid adjusting state in response to "value0" and "value1" and "value2". ' +
+      'Instead, update "selection" during render, guarded by a comparison with a ' +
+      "state variable that stores the previous value; an unguarded setter " +
+      "re-renders forever. Or refactor the state so it needs no adjustment.";
     assert.strictEqual(message?.message, expected, code);
   });
 

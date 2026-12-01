@@ -209,7 +209,7 @@ function List({ items }) {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
-    // ❌ Avoid adjusting state when "items" changes. Instead, adjust "selection" directly during render, or refactor your state to avoid this need entirely.
+    // ❌ Avoid adjusting state in response to "items". Instead, update "selection" during render, guarded by a comparison with a state variable that stores the previous value; an unguarded setter re-renders forever. Or refactor the state so it needs no adjustment.
     // 📖 react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
     setSelection(null);
   }, [items]);
@@ -224,7 +224,7 @@ function Items() {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
-    // ❌ Avoid adjusting state when "data" changes. Instead, adjust "selection" directly during render, or refactor your state to avoid this need entirely.
+    // ❌ Avoid adjusting state in response to "data". Instead, update "selection" during render, guarded by a comparison with a state variable that stores the previous value; an unguarded setter re-renders forever. Or refactor the state so it needs no adjustment.
     // 📖 react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
     setSelection(null);
   }, [data]);
