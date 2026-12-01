@@ -6,6 +6,7 @@ import {
   getSetterArgumentVariables,
 } from "../util/effect.ts";
 import { getStateName, isState, isStateSetterCall } from "../util/state.ts";
+import { formatNames } from "../util/messages.ts";
 
 const rule: Rule.RuleModule = {
   meta: {
@@ -17,7 +18,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidChainingStateUpdates:
-        'Avoid chaining state changes. When possible, update "{{state}}" along with other relevant state simultaneously.',
+        'Avoid chaining state changes. The effect sets "{{state}}" when the state {{sources}} changes. Instead, compute "{{state}}" during render, or set it in the same event handler that changes {{sources}}.',
     },
   },
   create: (context) => ({
@@ -25,10 +26,14 @@ const rule: Rule.RuleModule = {
       const effect = getEffect(context, node);
       if (!effect || effect.cleanup) return;
 
-      const isSomeDepsState = effect.depsRefs
+      const stateRefs = effect.depsRefs
         .flatMap((ref) => getUpstreamRefs(context, ref))
-        .some((ref) => isState(context, ref));
-      if (!isSomeDepsState) return;
+        .filter((ref) => isState(context, ref));
+      if (stateRefs.length === 0) return;
+
+      const sources = formatNames([
+        ...new Set(stateRefs.map((ref) => ref.identifier.name)),
+      ]);
 
       const depVariables = getDependencyVariables(context, effect);
 
@@ -53,7 +58,7 @@ const rule: Rule.RuleModule = {
           context.report({
             node: callExpr,
             messageId: "avoidChainingStateUpdates",
-            data: { state: stateName },
+            data: { state: stateName, sources },
           });
         });
     },

@@ -144,7 +144,10 @@ ruleTester.run("no-chain-state-updates", rule, {
           }, [JSON.stringify(posts)]);
         }
       `,
-      errors: error("avoidChainingStateUpdates", { state: "scrollPosition" }),
+      errors: error("avoidChainingStateUpdates", {
+        state: "scrollPosition",
+        sources: '"posts"',
+      }),
     },
     {
       name: "Set state to literal when internal state changes",
@@ -160,7 +163,10 @@ ruleTester.run("no-chain-state-updates", rule, {
           }, [round]);
         }
       `,
-      errors: error("avoidChainingStateUpdates", { state: "isGameOver" }),
+      errors: error("avoidChainingStateUpdates", {
+        state: "isGameOver",
+        sources: '"round"',
+      }),
     },
     {
       name: "Set state to literal when internal or external state changes",
@@ -177,7 +183,12 @@ ruleTester.run("no-chain-state-updates", rule, {
           }, [round, players]);
         }
       `,
-      errors: error("avoidChainingStateUpdates", { state: "isGameOver" }),
+      errors: error("avoidChainingStateUpdates", {
+        state: "isGameOver",
+        // Only internal state is named. `players` is a hook value, so it
+        // belongs to `no-adjust-state-on-prop-change`, not this rule.
+        sources: '"round"',
+      }),
     },
     {
       name: "In an otherwise valid effect",
@@ -192,7 +203,10 @@ ruleTester.run("no-chain-state-updates", rule, {
           }, [otherState]);
         }
       `,
-      errors: error("avoidChainingStateUpdates", { state: "state" }),
+      errors: error("avoidChainingStateUpdates", {
+        state: "state",
+        sources: '"otherState"',
+      }),
     },
     {
       // The unrelated call reads state, but that state is not written by the
@@ -214,7 +228,10 @@ ruleTester.run("no-chain-state-updates", rule, {
           }, [count]);
         }
       `,
-      errors: error("avoidChainingStateUpdates", { state: "selection" }),
+      errors: error("avoidChainingStateUpdates", {
+        state: "selection",
+        sources: '"count"',
+      }),
     },
     {
       name: "Reports each chained state update in one effect",
@@ -231,10 +248,13 @@ ruleTester.run("no-chain-state-updates", rule, {
         }
       `,
       errors: [
-        { messageId: "avoidChainingStateUpdates", data: { state: "isEven" } },
         {
           messageId: "avoidChainingStateUpdates",
-          data: { state: "isPositive" },
+          data: { state: "isEven", sources: '"count"' },
+        },
+        {
+          messageId: "avoidChainingStateUpdates",
+          data: { state: "isPositive", sources: '"count"' },
         },
       ],
     },

@@ -159,7 +159,7 @@ function Game() {
 
   useEffect(() => {
     if (round > 10) {
-      // ❌ Avoid chaining state changes. When possible, update "isGameOver" along with other relevant state simultaneously.
+      // ❌ Avoid chaining state changes. The effect sets "isGameOver" when the state "round" changes. Instead, compute "isGameOver" during render, or set it in the same event handler that changes "round".
       // 📖 react.dev/learn/you-might-not-need-an-effect#chains-of-computations
       setIsGameOver(true);
     }
