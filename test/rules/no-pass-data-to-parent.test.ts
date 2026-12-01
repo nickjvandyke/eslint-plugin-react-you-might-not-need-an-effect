@@ -192,7 +192,7 @@ ruleTester.run("no-pass-data-to-parent", rule, {
       errors: [
         {
           message:
-            'Avoid passing data to parents in an effect. Instead, fetch "data" in the parent and pass it down to "Child" as a prop.',
+            'Avoid passing data to parents in an effect. Instead, delete the effect, load or compute "data" in the parent, and pass it down to "Child" as a prop.',
         },
       ],
     },
@@ -260,7 +260,7 @@ ruleTester.run("no-pass-data-to-parent", rule, {
       errors: [
         {
           message:
-            'Avoid passing data to parents in an effect. Instead, fetch "data" and "meta" in the parent and pass it down to "Child" as a prop.',
+            'Avoid passing data to parents in an effect. Instead, delete the effect, load or compute "data" and "meta" in the parent, and pass it down to "Child" as a prop.',
         },
       ],
     },

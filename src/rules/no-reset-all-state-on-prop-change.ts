@@ -17,7 +17,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidResettingAllStateWhenAPropChanges:
-        'Avoid resetting all state when a prop changes. Instead, if "{{prop}}" is a key, pass it as "key" so React will reset the component\'s state.',
+        'Avoid resetting all state when a prop changes. Instead, delete the effect and add "{{prop}}" as the key prop where the parent renders this component.',
     },
   },
   create: (context) => ({
