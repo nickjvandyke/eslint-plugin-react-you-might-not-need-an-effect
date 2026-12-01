@@ -297,7 +297,7 @@ Disallow passing data to parents in an effect from a custom hook:
 
 ```js
 const useCustomHook = ({ onFetched }) => {
-  const data = useSomeAPI();
+  const { data } = useQuery("/data");
 
   useEffect(() => {
     // ❌ Avoid passing data to parents in an effect. Instead, delete the effect and return `data` from `useCustomHook`.
@@ -338,13 +338,13 @@ function useOnlineStatus() {
 Disallow initializing state in an effect:
 
 ```js
-function Component() {
-  const [state, setState] = useState();
+function Greeting() {
+  const [greeting, setGreeting] = useState();
 
   useEffect(() => {
-    // ❌ Avoid initializing state in an effect. Instead, initialize `state` with `useState("Hello World")` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
+    // ❌ Avoid initializing state in an effect. Instead, initialize `greeting` with `useState("Hello World")` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
     // 📖 tkdodo.eu/blog/avoiding-hydration-mismatches-with-use-sync-external-store
-    setState("Hello World");
+    setGreeting("Hello World");
   }, []);
 }
 ```
