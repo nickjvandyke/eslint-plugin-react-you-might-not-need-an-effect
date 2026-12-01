@@ -17,7 +17,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidDerivedState:
-        'Avoid storing derived state. Instead, compute "{{state}}" directly during render.',
+        'Avoid storing derived state. Instead, compute "{{state}}" during render and delete the corresponding useState call.',
     },
   },
   create: (context) => ({

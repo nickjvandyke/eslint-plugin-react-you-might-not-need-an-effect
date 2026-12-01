@@ -12,7 +12,7 @@ function Form() {
 
   const [fullName, setFullName] = useState("");
   useEffect(() => {
-    // ❌ Avoid storing derived state. Instead, compute "fullName" directly during render.
+    // ❌ Avoid storing derived state. Instead, compute "fullName" during render and delete the corresponding useState call.
     // 📖 react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state
     setFullName(firstName + " " + lastName);
   }, [firstName, lastName]);
@@ -141,7 +141,7 @@ function Form() {
 
   const [fullName, setFullName] = useState("");
   useEffect(() => {
-    // ❌ Avoid storing derived state. Instead, compute "fullName" directly during render.
+    // ❌ Avoid storing derived state. Instead, compute "fullName" during render and delete the corresponding useState call.
     // 📖 react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state
     setFullName(firstName + " " + lastName);
   }, [firstName, lastName]);
