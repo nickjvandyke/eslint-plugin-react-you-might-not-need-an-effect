@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.4](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/compare/v1.3.3...v1.3.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* name the deletion step in the remaining messages ([9923df6](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/9923df6f0c4a255685cd356f2730c3232f24f369))
+* **no-adjust-state-on-prop-change:** recommend the previous-value guard instead of a bare render-time setter ([b837a9d](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/b837a9d89c4b1e43cdb5d2ecbc0cd561c3285a2f))
+* **no-chain-state-updates:** name the source state and the place to update it ([1a5f687](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/1a5f687b934662abc5ba3dcf7bfdb49828a36047))
+* **no-derived-state:** say to delete the useState call ([bfff703](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/bfff7031c047778e736a74fbd882b5e332f2c765))
+* **no-initialize-state:** fix duplicate quotes and clarify suggested change ([621383d](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/621383d5497041516a4fca750834e4e51df7a60f))
+* **no-reset-all-state-on-prop-change:** name the component in the key suggestion ([c87996a](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/c87996a6322e1a21249fe0d038bf46e0a78c0a0d))
+* standardize code demarcation in rule messages with backticks ([afe3def](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/afe3def385aecd60e8752b70ffeaeed8a241258c))
+
 ## [1.3.3](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/compare/v1.3.2...v1.3.3) (2026-11-24)
 
 
