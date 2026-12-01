@@ -18,7 +18,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidChainingStateUpdates:
-        'Avoid chaining state changes. The effect sets "{{state}}" when the state {{sources}} changes. Instead, compute "{{state}}" during render, or set it in the same event handler that changes {{sources}}.',
+        "Avoid chaining state changes. The effect sets `{{state}}` when the state {{sources}} changes. Instead, compute `{{state}}` during render, or set it in the same event handler that changes {{sources}}.",
     },
   },
   create: (context) => ({

@@ -18,7 +18,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidInitializingState:
-        'Avoid initializing state in an effect. Instead, initialize "{{state}}" with useState({{arguments}}) and remove this setter call. For SSR hydration, prefer "useSyncExternalStore".',
+        "Avoid initializing state in an effect. Instead, initialize `{{state}}` with `useState({{arguments}})` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.",
     },
   },
   create: (context) => ({

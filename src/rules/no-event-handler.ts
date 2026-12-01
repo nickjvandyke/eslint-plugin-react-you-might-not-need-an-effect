@@ -25,9 +25,9 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidEventHandler:
-        'Avoid using state and effects as an event handler. Instead, delete the effect and move this code into the event handler that changes "{{name}}".',
+        "Avoid using state and effects as an event handler. Instead, delete the effect and move this code into the event handler that changes `{{name}}`.",
       avoidPropHandler:
-        'Avoid using props and effects as an event handler. Instead, delete the effect and move this code into the parent\'s event handler that changes "{{name}}".',
+        "Avoid using props and effects as an event handler. Instead, delete the effect and move this code into the parent's event handler that changes `{{name}}`.",
     },
   },
   create: (context) => ({

@@ -13,7 +13,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidExternalStoreSubscription:
-        'Avoid using an effect to subscribe to an external store. Instead, use "useSyncExternalStore" to manage "{{state}}".',
+        "Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `{{state}}`.",
     },
   },
   create: (context) => ({

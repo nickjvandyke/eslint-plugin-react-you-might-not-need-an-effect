@@ -192,7 +192,7 @@ ruleTester.run("no-pass-data-to-parent", rule, {
       errors: [
         {
           message:
-            'Avoid passing data to parents in an effect. Instead, delete the effect, load or compute "data" in the parent, and pass it down to "Child" as a prop.',
+            "Avoid passing data to parents in an effect. Instead, delete the effect, load or compute `data` in the parent, and pass it down to `Child` as a prop.",
         },
       ],
     },
@@ -208,8 +208,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"data"',
-        name: '"Child"',
+        data: "`data`",
+        name: "`Child`",
       }),
     },
     {
@@ -224,8 +224,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInHook", {
-        data: '"data"',
-        name: '"useCustomHook"',
+        data: "`data`",
+        name: "`useCustomHook`",
       }),
     },
     {
@@ -241,8 +241,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"data"',
-        name: '"Child"',
+        data: "`data`",
+        name: "`Child`",
       }),
     },
     {
@@ -260,7 +260,7 @@ ruleTester.run("no-pass-data-to-parent", rule, {
       errors: [
         {
           message:
-            'Avoid passing data to parents in an effect. Instead, delete the effect, load or compute "data" and "meta" in the parent, and pass it down to "Child" as a prop.',
+            "Avoid passing data to parents in an effect. Instead, delete the effect, load or compute `data` and `meta` in the parent, and pass it down to `Child` as a prop.",
         },
       ],
     },
@@ -276,8 +276,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"data"',
-        name: '"Child"',
+        data: "`data`",
+        name: "`Child`",
       }),
     },
     {
@@ -292,8 +292,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"fetchData"',
-        name: '"Child"',
+        data: "`fetchData`",
+        name: "`Child`",
       }),
     },
     {
@@ -306,8 +306,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"getData"',
-        name: '"Child"',
+        data: "`getData`",
+        name: "`Child`",
       }),
     },
     {
@@ -320,8 +320,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"globalStore"',
-        name: '"Child"',
+        data: "`globalStore`",
+        name: "`Child`",
       }),
     },
     {
@@ -337,8 +337,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"w"',
-        name: '"Child"',
+        data: "`w`",
+        name: "`Child`",
       }),
     },
     {
@@ -354,8 +354,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"data"',
-        name: '"Child"',
+        data: "`data`",
+        name: "`Child`",
       }),
     },
     {
@@ -371,8 +371,8 @@ ruleTester.run("no-pass-data-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingDataToParentInComponent", {
-        data: '"data"',
-        name: '"Child"',
+        data: "`data`",
+        name: "`Child`",
       }),
     },
   ],

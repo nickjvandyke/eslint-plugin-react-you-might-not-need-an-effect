@@ -351,8 +351,8 @@ describe("message wording", () => {
     `;
     const [message] = lintMessages(code);
     const expected =
-      'Avoid adjusting state in response to "value0" and "value1" and "value2". ' +
-      'Instead, update "selection" during render, guarded by a comparison with a ' +
+      "Avoid adjusting state in response to `value0`, `value1`, and `value2`. " +
+      "Instead, update `selection` during render, guarded by a comparison with a " +
       "state variable that stores the previous value; an unguarded setter " +
       "re-renders forever. Or refactor the state so it needs no adjustment.";
     assert.strictEqual(message?.message, expected, code);
@@ -370,9 +370,9 @@ describe("message wording", () => {
     `;
     const [message] = lintMessages(code);
     const expected =
-      'Avoid initializing state in an effect. Instead, initialize "state" ' +
-      'with useState("Hello World") and remove this setter call. ' +
-      'For SSR hydration, prefer "useSyncExternalStore".';
+      "Avoid initializing state in an effect. Instead, initialize `state` " +
+      'with `useState("Hello World")` and remove this setter call. ' +
+      "For SSR hydration, prefer `useSyncExternalStore`.";
     assert.strictEqual(message?.message, expected, code);
   });
 

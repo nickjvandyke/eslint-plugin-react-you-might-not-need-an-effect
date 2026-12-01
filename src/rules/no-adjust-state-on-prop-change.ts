@@ -25,7 +25,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidAdjustingStateWhenAValueChanges:
-        'Avoid adjusting state in response to {{values}}. Instead, update "{{state}}" during render, guarded by a comparison with a state variable that stores the previous value; an unguarded setter re-renders forever. Or refactor the state so it needs no adjustment.',
+        "Avoid adjusting state in response to {{values}}. Instead, update `{{state}}` during render, guarded by a comparison with a state variable that stores the previous value; an unguarded setter re-renders forever. Or refactor the state so it needs no adjustment.",
     },
   },
   create: (context) => ({

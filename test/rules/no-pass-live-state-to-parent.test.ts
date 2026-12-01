@@ -117,7 +117,7 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
       errors: [
         {
           message:
-            'Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, lift "text" to the parent, and pass it down to "Child" as a prop.',
+            "Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, lift `text` to the parent, and pass it down to `Child` as a prop.",
         },
       ],
     },
@@ -133,8 +133,8 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingLiveStateToParentInComponent", {
-        state: '"text"',
-        name: '"Child"',
+        state: "`text`",
+        name: "`Child`",
       }),
     },
     {
@@ -151,7 +151,7 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
       errors: [
         {
           message:
-            'Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, and return "text" from "useCustomHook".',
+            "Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, and return `text` from `useCustomHook`.",
         },
       ],
     },
@@ -168,8 +168,8 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingLiveStateToParentInComponent", {
-        state: '"text"',
-        name: '"Child"',
+        state: "`text`",
+        name: "`Child`",
       }),
     },
     {
@@ -185,8 +185,8 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingLiveStateToParentInComponent", {
-        state: '"text"',
-        name: '"Child"',
+        state: "`text`",
+        name: "`Child`",
       }),
     },
     {
@@ -203,8 +203,8 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingLiveStateToParentInComponent", {
-        state: '"dataToSubmit"',
-        name: '"Form"',
+        state: "`dataToSubmit`",
+        name: "`Form`",
       }),
     },
     {
@@ -222,7 +222,7 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
       errors: [
         {
           message:
-            'Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, lift "text" and "count" to the parent, and pass it down to "Child" as a prop.',
+            "Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, lift `text` and `count` to the parent, and pass it down to `Child` as a prop.",
         },
       ],
     },
@@ -239,8 +239,8 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
         }
       `,
       errors: error("avoidPassingLiveStateToParentInComponent", {
-        state: '"text"',
-        name: '"Child"',
+        state: "`text`",
+        name: "`Child`",
       }),
     },
   ],

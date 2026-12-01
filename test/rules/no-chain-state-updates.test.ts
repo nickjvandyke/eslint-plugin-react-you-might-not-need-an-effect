@@ -146,7 +146,7 @@ ruleTester.run("no-chain-state-updates", rule, {
       `,
       errors: error("avoidChainingStateUpdates", {
         state: "scrollPosition",
-        sources: '"posts"',
+        sources: "`posts`",
       }),
     },
     {
@@ -165,7 +165,7 @@ ruleTester.run("no-chain-state-updates", rule, {
       `,
       errors: error("avoidChainingStateUpdates", {
         state: "isGameOver",
-        sources: '"round"',
+        sources: "`round`",
       }),
     },
     {
@@ -187,7 +187,7 @@ ruleTester.run("no-chain-state-updates", rule, {
         state: "isGameOver",
         // Only internal state is named. `players` is a hook value, so it
         // belongs to `no-adjust-state-on-prop-change`, not this rule.
-        sources: '"round"',
+        sources: "`round`",
       }),
     },
     {
@@ -205,7 +205,7 @@ ruleTester.run("no-chain-state-updates", rule, {
       `,
       errors: error("avoidChainingStateUpdates", {
         state: "state",
-        sources: '"otherState"',
+        sources: "`otherState`",
       }),
     },
     {
@@ -230,7 +230,7 @@ ruleTester.run("no-chain-state-updates", rule, {
       `,
       errors: error("avoidChainingStateUpdates", {
         state: "selection",
-        sources: '"count"',
+        sources: "`count`",
       }),
     },
     {
@@ -250,11 +250,11 @@ ruleTester.run("no-chain-state-updates", rule, {
       errors: [
         {
           messageId: "avoidChainingStateUpdates",
-          data: { state: "isEven", sources: '"count"' },
+          data: { state: "isEven", sources: "`count`" },
         },
         {
           messageId: "avoidChainingStateUpdates",
-          data: { state: "isPositive", sources: '"count"' },
+          data: { state: "isPositive", sources: "`count`" },
         },
       ],
     },

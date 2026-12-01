@@ -2,11 +2,14 @@ import type { Rule } from "eslint";
 import { getComponentOrHookName } from "./components.ts";
 
 /**
- * Joins names for a message, with one pair of quotes per name:
- * `"a"`, `"a" and "b"`, `"a" and "b" and "c"`.
+ * Joins names for a message as backtick code spans, with an Oxford comma for
+ * three or more names.
  */
-export const formatNames = (names: readonly string[]): string =>
-  names.map((name) => `"${name}"`).join(" and ");
+export const formatNames = (names: readonly string[]): string => {
+  const spans = names.map((name) => `\`${name}\``);
+  if (spans.length <= 2) return spans.join(" and ");
+  return `${spans.slice(0, -1).join(", ")}, and ${spans.at(-1)}`;
+};
 
 /**
  * Collapses whitespace in a code snippet so a message stays on one line.
@@ -24,5 +27,5 @@ export const formatExpression = (text: string): string =>
  */
 export const formatOwner = (containingNode: Rule.Node | undefined): string => {
   const name = getComponentOrHookName(containingNode);
-  return name ? `"${name}"` : "this component";
+  return name ? `\`${name}\`` : "this component";
 };

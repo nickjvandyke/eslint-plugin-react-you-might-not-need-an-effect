@@ -12,7 +12,7 @@ function Form() {
 
   const [fullName, setFullName] = useState("");
   useEffect(() => {
-    // ❌ Avoid storing derived state. Instead, compute "fullName" during render and delete the corresponding useState call.
+    // ❌ Avoid storing derived state. Instead, compute `fullName` during render and delete the corresponding `useState` call.
     // 📖 react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state
     setFullName(firstName + " " + lastName);
   }, [firstName, lastName]);
@@ -141,7 +141,7 @@ function Form() {
 
   const [fullName, setFullName] = useState("");
   useEffect(() => {
-    // ❌ Avoid storing derived state. Instead, compute "fullName" during render and delete the corresponding useState call.
+    // ❌ Avoid storing derived state. Instead, compute `fullName` during render and delete the corresponding `useState` call.
     // 📖 react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state
     setFullName(firstName + " " + lastName);
   }, [firstName, lastName]);
@@ -159,7 +159,7 @@ function Game() {
 
   useEffect(() => {
     if (round > 10) {
-      // ❌ Avoid chaining state changes. The effect sets "isGameOver" when the state "round" changes. Instead, compute "isGameOver" during render, or set it in the same event handler that changes "round".
+      // ❌ Avoid chaining state changes. The effect sets `isGameOver` when the state `round` changes. Instead, compute `isGameOver` during render, or set it in the same event handler that changes `round`.
       // 📖 react.dev/learn/you-might-not-need-an-effect#chains-of-computations
       setIsGameOver(true);
     }
@@ -177,7 +177,7 @@ function Form() {
 
   useEffect(() => {
     if (dataToSubmit) {
-      // ❌ Avoid using state and effects as an event handler. Instead, delete the effect and move this code into the event handler that changes "dataToSubmit".
+      // ❌ Avoid using state and effects as an event handler. Instead, delete the effect and move this code into the event handler that changes `dataToSubmit`.
       // 📖 react.dev/learn/you-might-not-need-an-effect#sharing-logic-between-event-handlers
       submitData(dataToSubmit);
     }
@@ -191,7 +191,7 @@ Disallow using props and an effect as an event handler:
 function ProductPage({ product, addToCart }) {
   useEffect(() => {
     if (product.isInCart) {
-      // ❌ Avoid using props and effects as an event handler. Instead, delete the effect and move this code into the parent's event handler that changes "product".
+      // ❌ Avoid using props and effects as an event handler. Instead, delete the effect and move this code into the parent's event handler that changes `product`.
       // 📖 react.dev/learn/you-might-not-need-an-effect#sharing-logic-between-event-handlers
       showNotification(`Added ${product.name} to the shopping cart!`);
     }
@@ -209,7 +209,7 @@ function List({ items }) {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
-    // ❌ Avoid adjusting state in response to "items". Instead, update "selection" during render, guarded by a comparison with a state variable that stores the previous value; an unguarded setter re-renders forever. Or refactor the state so it needs no adjustment.
+    // ❌ Avoid adjusting state in response to `items`. Instead, update `selection` during render, guarded by a comparison with a state variable that stores the previous value; an unguarded setter re-renders forever. Or refactor the state so it needs no adjustment.
     // 📖 react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
     setSelection(null);
   }, [items]);
@@ -224,7 +224,7 @@ function Items() {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
-    // ❌ Avoid adjusting state in response to "data". Instead, update "selection" during render, guarded by a comparison with a state variable that stores the previous value; an unguarded setter re-renders forever. Or refactor the state so it needs no adjustment.
+    // ❌ Avoid adjusting state in response to `data`. Instead, update `selection` during render, guarded by a comparison with a state variable that stores the previous value; an unguarded setter re-renders forever. Or refactor the state so it needs no adjustment.
     // 📖 react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
     setSelection(null);
   }, [data]);
@@ -240,7 +240,7 @@ function List({ items }) {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
-    // ❌ Avoid resetting all state when a prop changes. Instead, delete the effect and add "items" as the key prop where the parent renders this component.
+    // ❌ Avoid resetting all state when a prop changes. Instead, delete the effect and add `items` as the `key` prop where the parent renders this component.
     // 📖 react.dev/learn/you-might-not-need-an-effect#resetting-all-state-when-a-prop-changes
     setSelection(null);
   }, [items]);
@@ -256,7 +256,7 @@ function Child({ onTextChanged }) {
   const [text, setText] = useState();
 
   useEffect(() => {
-    // ❌ Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, lift "text" to the parent, and pass it down to "Child" as a prop.
+    // ❌ Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, lift `text` to the parent, and pass it down to `Child` as a prop.
     // 📖 react.dev/learn/you-might-not-need-an-effect#notifying-parent-components-about-state-changes
     onTextChanged(text);
   }, [onTextChanged, text]);
@@ -270,7 +270,7 @@ const useCustomHook = ({ onTextChanged }) => {
   const [text, setText] = useState();
 
   useEffect(() => {
-    // ❌ Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, and return "text" from "useCustomHook".
+    // ❌ Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, and return `text` from `useCustomHook`.
     // 📖 react.dev/learn/you-might-not-need-an-effect#notifying-parent-components-about-state-changes
     onTextChanged(text);
   }, [onTextChanged, text]);
@@ -286,7 +286,7 @@ function Child({ onDataFetched }) {
   const { data } = useQuery("/data");
 
   useEffect(() => {
-    // ❌ Avoid passing data to parents in an effect. Instead, delete the effect, load or compute "data" in the parent, and pass it down to "Child" as a prop.
+    // ❌ Avoid passing data to parents in an effect. Instead, delete the effect, load or compute `data` in the parent, and pass it down to `Child` as a prop.
     // 📖 react.dev/learn/you-might-not-need-an-effect#passing-data-to-the-parent
     onDataFetched(data);
   }, [data, onDataFetched]);
@@ -300,7 +300,7 @@ const useCustomHook = ({ onFetched }) => {
   const data = useSomeAPI();
 
   useEffect(() => {
-    // ❌ Avoid passing data to parents in an effect. Instead, delete the effect and return "data" from "useCustomHook".
+    // ❌ Avoid passing data to parents in an effect. Instead, delete the effect and return `data` from `useCustomHook`.
     // 📖 react.dev/learn/you-might-not-need-an-effect#passing-data-to-the-parent
     onFetched(data);
   }, [onFetched, data]);
@@ -324,7 +324,7 @@ function useOnlineStatus() {
     window.addEventListener("online", updateState);
     window.addEventListener("offline", updateState);
     return () => {
-      // ❌ Avoid using an effect to subscribe to an external store. Instead, use "useSyncExternalStore" to manage "isOnline".
+      // ❌ Avoid using an effect to subscribe to an external store. Instead, use `useSyncExternalStore` to manage `isOnline`.
       // 📖 react.dev/learn/you-might-not-need-an-effect#subscribing-to-an-external-store
       window.removeEventListener("online", updateState);
       window.removeEventListener("offline", updateState);
@@ -342,7 +342,7 @@ function Component() {
   const [state, setState] = useState();
 
   useEffect(() => {
-    // ❌ Avoid initializing state in an effect. Instead, initialize "state" with useState("Hello World") and remove this setter call. For SSR hydration, prefer "useSyncExternalStore".
+    // ❌ Avoid initializing state in an effect. Instead, initialize `state` with `useState("Hello World")` and remove this setter call. For SSR hydration, prefer `useSyncExternalStore`.
     // 📖 tkdodo.eu/blog/avoiding-hydration-mismatches-with-use-sync-external-store
     setState("Hello World");
   }, []);

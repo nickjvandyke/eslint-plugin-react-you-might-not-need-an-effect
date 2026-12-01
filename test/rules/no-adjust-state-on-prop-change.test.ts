@@ -169,7 +169,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"items"',
+        values: "`items`",
       }),
     },
     {
@@ -189,7 +189,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"items"',
+        values: "`items`",
       }),
     },
     {
@@ -206,7 +206,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"items"',
+        values: "`items`",
       }),
     },
     {
@@ -223,7 +223,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"items"',
+        values: "`items`",
       }),
     },
     {
@@ -241,7 +241,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "error",
-        values: '"result"',
+        values: "`result`",
       }),
     },
     {
@@ -257,7 +257,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"items" and "user"',
+        values: "`items` and `user`",
       }),
     },
     {
@@ -274,7 +274,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"items"',
+        values: "`items`",
       }),
     },
     {
@@ -291,7 +291,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"data"',
+        values: "`data`",
       }),
     },
     {
@@ -309,7 +309,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"data"',
+        values: "`data`",
       }),
     },
     {
@@ -328,7 +328,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"data"',
+        values: "`data`",
       }),
     },
     {
@@ -347,7 +347,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"filter" and "data"',
+        values: "`filter` and `data`",
       }),
     },
     {
@@ -370,7 +370,7 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
       errors: error("avoidAdjustingStateWhenAValueChanges", {
         state: "selection",
-        values: '"items"',
+        values: "`items`",
       }),
     },
     {
@@ -389,11 +389,11 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       errors: [
         {
           messageId: "avoidAdjustingStateWhenAValueChanges",
-          data: { state: "selection", values: '"items"' },
+          data: { state: "selection", values: "`items`" },
         },
         {
           messageId: "avoidAdjustingStateWhenAValueChanges",
-          data: { state: "expanded", values: '"items"' },
+          data: { state: "expanded", values: "`items`" },
         },
       ],
     },
