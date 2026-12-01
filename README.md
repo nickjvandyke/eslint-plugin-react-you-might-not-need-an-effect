@@ -240,7 +240,7 @@ function List({ items }) {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
-    // ❌ Avoid resetting all state when a prop changes. Instead, delete the effect and add `items` as the `key` prop where the parent renders this component.
+    // ❌ Avoid resetting all state when a prop changes. Instead, delete the effect and add `items` as the `key` prop where the parent renders `List`.
     // 📖 react.dev/learn/you-might-not-need-an-effect#resetting-all-state-when-a-prop-changes
     setSelection(null);
   }, [items]);

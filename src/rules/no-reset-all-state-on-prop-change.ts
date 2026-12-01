@@ -4,6 +4,7 @@ import {
   isCustomHook,
 } from "../util/components.ts";
 import { getEffect } from "../util/effect.ts";
+import { formatOwner } from "../util/messages.ts";
 import { findPropUsedToResetAllState } from "../util/reset.ts";
 
 const rule: Rule.RuleModule = {
@@ -17,7 +18,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidResettingAllStateWhenAPropChanges:
-        "Avoid resetting all state when a prop changes. Instead, delete the effect and add `{{prop}}` as the `key` prop where the parent renders this component.",
+        "Avoid resetting all state when a prop changes. Instead, delete the effect and add `{{prop}}` as the `key` prop where the parent renders {{name}}.",
     },
   },
   create: (context) => ({
@@ -38,7 +39,10 @@ const rule: Rule.RuleModule = {
         context.report({
           node: node,
           messageId: "avoidResettingAllStateWhenAPropChanges",
-          data: { prop: propUsedToResetAllState.identifier.name },
+          data: {
+            prop: propUsedToResetAllState.identifier.name,
+            name: formatOwner(containingNode),
+          },
         });
       }
     },

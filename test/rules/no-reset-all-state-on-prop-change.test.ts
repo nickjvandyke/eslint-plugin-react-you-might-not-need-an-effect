@@ -149,6 +149,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
     {
@@ -167,6 +168,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
     {
@@ -183,6 +185,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
     {
@@ -201,6 +204,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
     {
@@ -218,7 +222,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
         {
           messageId: "avoidResettingAllStateWhenAPropChanges",
           // TODO: Ideally would be "user.id"
-          data: { prop: "user" },
+          data: { prop: "user", name: "`ProfilePage`" },
         },
       ],
     },
@@ -235,6 +239,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
     {
@@ -272,6 +277,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
     {
@@ -289,6 +295,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
     {
@@ -308,6 +315,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
     {
@@ -326,6 +334,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
       errors: error("avoidResettingAllStateWhenAPropChanges", {
         prop: "userId",
+        name: "`ProfilePage`",
       }),
     },
   ],
