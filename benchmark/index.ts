@@ -1,4 +1,4 @@
-import { ESLint } from "eslint";
+import { ESLint, type Linter } from "eslint";
 import plugin from "../src/index.ts";
 
 const PLUGIN_NAME = "react-you-might-not-need-an-effect";
@@ -46,9 +46,9 @@ const configs = {
     rules: { [`${PLUGIN_NAME}/no-derived-state`]: "warn" },
   },
   "all 9 rules": plugin.configs.recommended,
-};
+} satisfies Record<string, Linter.Config>;
 
-const measure = async (config) => {
+const measure = async (config: Linter.Config) => {
   const eslint = new ESLint({
     overrideConfigFile: true,
     overrideConfig: [config],
@@ -72,7 +72,7 @@ const measure = async (config) => {
 };
 
 const main = async () => {
-  const results = {};
+  const results: Record<string, number> = {};
   for (const [name, config] of Object.entries(configs)) {
     results[name] = await measure(config);
   }

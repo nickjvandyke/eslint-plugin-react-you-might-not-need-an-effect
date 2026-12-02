@@ -1,5 +1,10 @@
 {
-  "include": ["./src/**/*", "./test/**/*.ts"],
+  "include": [
+    "./src/**/*.ts",
+    "./test/**/*.ts",
+    "./benchmark/**/*.ts",
+    "./tsdown.config.ts"
+  ],
   "compilerOptions": {
     "target": "es2022",
     "lib": ["es2022"],
@@ -11,7 +16,6 @@
     "noUnusedParameters": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
-    "allowJs": true,
     "noEmit": true
   }
 }

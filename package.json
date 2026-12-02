@@ -42,7 +42,7 @@
     "lint": "eslint",
     "test": "node --import ./test/setup.ts --test \"test/**/*.test.ts\"",
     "test:oxlint": "node --import ./test/setup.ts --test test/integration/oxlint.test.ts test/property/oxlint.test.ts",
-    "benchmark": "node benchmark/index.js",
+    "benchmark": "node benchmark/index.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
