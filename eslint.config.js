@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   eslint.configs.recommended,
-  eslintPlugin.configs["flat/recommended"],
+  eslintPlugin.configs.recommended,
   nodePlugin.configs["flat/recommended"],
   {
     ignores: ["dist/**", "node_modules/**", ".yarn/**"],

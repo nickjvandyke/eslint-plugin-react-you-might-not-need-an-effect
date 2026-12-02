@@ -5,7 +5,7 @@
 | Command             | What it runs                                                      |
 | ------------------- | ----------------------------------------------------------------- |
 | `yarn build`        | `tsdown` — bundles `src/index.ts` → `dist/` (ESM + CJS + `.d.ts`) |
-| `yarn typecheck`    | `tsgo` (not `tsc`)                                                |
+| `yarn typecheck`    | `tsc` (TypeScript 6)                                              |
 | `yarn lint`         | `eslint` (flat config, `eslint.config.js`)                        |
 | `yarn test`         | `node --import ./test/setup.ts --test "test/**/*.test.{js,ts}"`   |
 | `yarn format`       | `prettier --write .`                                              |
@@ -28,8 +28,11 @@ Run order (CI match): `typecheck → lint → format:check → build → test`
 
 ## Key conventions
 
-- ESLint **flat config only** in this repo (`eslint.config.js`). Uses `@eslint/js` recommended + `eslint-plugin-eslint-plugin` + `eslint-plugin-n`.
-- `**/*.ts` files use the `typescript-eslint` recommended config, scoped with `tseslint.config` and `files`/`extends`. It enables `@typescript-eslint/no-unused-vars` and disables core `no-unused-vars`/`no-undef` for TypeScript. `tsgo` also checks `noUnusedLocals` and `noUnusedParameters`.
+- ESLint **flat config only** in this repo (`eslint.config.ts`, loaded by Node native type stripping through `--flag unstable_native_nodejs_ts_config`). Uses `@eslint/js` recommended + `eslint-plugin-eslint-plugin` + `eslint-plugin-n`.
+- `jiti` is deliberately not installed. Plain `eslint` runs and editor integrations cannot load `eslint.config.ts` without the flag. Revisit when ESLint loads TypeScript configs without a flag. Until then, add `jiti@^2.2.0` or export `ESLINT_FLAGS=unstable_native_nodejs_ts_config`.
+- `**/*.ts` files use the `typescript-eslint` recommended config, scoped with `tseslint.config` and `files`/`extends`. It enables `@typescript-eslint/no-unused-vars` and disables core `no-unused-vars`/`no-undef` for TypeScript. `tsc` also checks `noUnusedLocals` and `noUnusedParameters`.
+- `tsdown.config.js` uses `dts.generator: "tsc"`. The `tsgo` generator needs TypeScript 7.1, and typescript-eslint 8 still rejects TypeScript 7. Revisit when typescript-eslint accepts TS 7 as its main API (issue #10940). Then move the `typescript` package to TS 7 and switch to `dts.generator: "tsgo"`.
+- `src/index.ts` annotates `pluginWithConfigs` as `PluginWithConfigs`. The `tsc` dts generator cannot name the inferred type, because it references `RulesConfig` from `@eslint/core`.
 - Tests need Node >= 22.18 (they import `.ts` files directly, which needs native type stripping). The published package keeps `engines.node` at `>=14`.
 - Integration tests in `test/*.test.ts` and rule tests in `test/rules/*.test.ts` are typechecked: `tsconfig.json` includes `test/**/*.ts`, and `@types/node` provides the `node:test` and `assert` types.
 - `useLayoutEffect` is intentionally excluded from all rules (considered a valid DOM-interaction effect).

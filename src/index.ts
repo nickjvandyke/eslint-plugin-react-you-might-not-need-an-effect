@@ -70,16 +70,20 @@ type Plugin = ESLint.Plugin & {
   };
 };
 
+type PluginWithConfigs = typeof plugin & {
+  configs: Plugin["configs"];
+};
+
 // The configs reference `plugin` itself, so they are assigned after it exists.
 // `Object.assign` mutates and returns the same object, so the identity that
 // ESLint relies on for plugin resolution is preserved.
-const pluginWithConfigs = Object.assign(plugin, {
+const pluginWithConfigs: PluginWithConfigs = Object.assign(plugin, {
   configs: {
     recommended: flat("warn", "recommended"),
     strict: flat("error", "strict"),
     "legacy-recommended": legacy("warn"),
     "legacy-strict": legacy("error"),
   },
-}) satisfies Plugin;
+});
 
 export default pluginWithConfigs;

@@ -38,7 +38,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsgo",
+    "typecheck": "tsc",
     "lint": "eslint",
     "test": "node --import ./test/setup.ts --test \"test/**/*.test.ts\"",
     "test:oxlint": "node --import ./test/setup.ts --test test/integration/oxlint.test.ts test/property/oxlint.test.ts",
@@ -48,12 +48,11 @@
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.2",
-    "@eslint/js": "^9.28.0",
+    "@eslint/js": "^9.39.5",
     "@types/node": "^22",
     "@typescript-eslint/parser": "^8.72.1",
-    "@typescript/native-preview": "^7.0.0-dev.20260511.1",
-    "eslint": "^9.20.1",
-    "eslint-plugin-eslint-plugin": "^6.4.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-eslint-plugin": "^7.6.2",
     "eslint-plugin-n": "^17.17.0",
     "fast-check": "^4.11.0",
     "globals": "^16.2.0",
@@ -62,7 +61,7 @@
     "prettier": "^3.5.3",
     "publint": "^0.3.20",
     "simple-git-hooks": "^2.13.0",
-    "tsdown": "^0.22.0",
+    "tsdown": "^0.23.8",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1"
   },

@@ -8,7 +8,7 @@ export default defineConfig({
   dts: {
     enabled: true,
     sourcemap: true,
-    tsgo: true,
+    generator: "tsc",
   },
   publint: {
     enabled: true,
