@@ -39,6 +39,7 @@ export interface HookNames {
   useEffect: string;
   useContext: string;
   useRef: string;
+  use: string;
   memo: string;
   forwardRef: string;
 }
@@ -63,6 +64,7 @@ export const resolvers = (style: ImportStyle): HookNames => {
       style.form === "aliased" ? "useContextAlias" : "useContext",
     ),
     useRef: member(style.form === "aliased" ? "useRefAlias" : "useRef"),
+    use: member(style.form === "aliased" ? "useAlias" : "use"),
     memo: member("memo"),
     forwardRef: member("forwardRef"),
   };
@@ -86,7 +88,8 @@ export const header = (
           "useState as useStateAlias",
           "useContext as useContextAlias",
           "useRef as useRefAlias",
+          "use as useAlias",
         ]
-      : ["useEffect", "useState", "useContext", "useRef"];
+      : ["useEffect", "useState", "useContext", "useRef", "use"];
   return `import { ${[...hooks, ...extras].join(", ")} } from '${style.module}';`;
 };

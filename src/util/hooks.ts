@@ -1,5 +1,5 @@
-import type { Rule } from "eslint";
-import { getRef } from "./ast.ts";
+import type { Rule, Scope } from "eslint";
+import { getRef, getUpstreamRefs } from "./ast.ts";
 import { unwrapExpression } from "./typescript.ts";
 
 /**
@@ -196,15 +196,82 @@ export const isUseCallback = (
 ): boolean => isReactHook(context, node, "useCallback");
 
 /**
- * True when `node` calls `useContext`.
+ * Context variables follow the React naming convention: `ThemeContext`,
+ * `UserContext`. An imported context cannot be inspected, so its name is the
+ * only signal.
+ */
+const CONTEXT_NAME = /Context$/;
+
+/** True when `node` calls `createContext`, e.g. `createContext(null)`. */
+const isCreateContext = (context: Rule.RuleContext, node: Rule.Node): boolean =>
+  isReactHook(context, node, "createContext");
+
+/** True when a definition of `ref` creates a context with `createContext`. */
+const isCreateContextRef = (
+  context: Rule.RuleContext,
+  ref: Scope.Reference,
+): boolean =>
+  (ref.resolved?.defs ?? []).some(
+    (def) =>
+      def.type === "Variable" &&
+      def.node.init != null &&
+      isCreateContext(context, unwrapExpression(def.node.init)),
+  );
+
+/**
+ * True when `ref` reads a context, either by the `...Context` name convention
+ * or through a local `createContext` call, including a local alias.
+ */
+const isContextRef = (
+  context: Rule.RuleContext,
+  ref: Scope.Reference,
+): boolean =>
+  getUpstreamRefs(context, ref).some(
+    (upRef) =>
+      CONTEXT_NAME.test(upRef.identifier.name) ||
+      isCreateContextRef(context, upRef),
+  );
+
+/**
+ * True when the first argument of React 19's `use` is a context, not a
+ * promise. `use(Context)` behaves like `useContext(Context)`, while
+ * `use(promise)` returns a value that the plugin cannot resolve.
+ */
+const isContextArgument = (
+  context: Rule.RuleContext,
+  node: Rule.Node,
+): boolean => {
+  if (node.type !== "CallExpression") return false;
+  const argument = node.arguments[0];
+  if (!argument) return false;
+
+  const expression = unwrapExpression(argument);
+  if (expression.type === "Identifier") {
+    const ref = getRef(context, expression);
+    return ref !== undefined && isContextRef(context, ref);
+  }
+
+  return (
+    expression.type === "MemberExpression" &&
+    !expression.computed &&
+    expression.property.type === "Identifier" &&
+    CONTEXT_NAME.test(expression.property.name)
+  );
+};
+
+/**
+ * True when `node` reads a context: `useContext(Context)`, or React 19's
+ * `use(Context)`.
  *
- * `useContext` returns a value that is owned by a parent, just like a prop.
- * It changes outside the component and re-renders the component on change.
+ * A context value is owned by a parent, just like a prop. It changes outside
+ * the component and re-renders the component on change.
  */
 export const isUseContext = (
   context: Rule.RuleContext,
   node: Rule.Node,
-): boolean => isReactHook(context, node, "useContext");
+): boolean =>
+  isReactHook(context, node, "useContext") ||
+  (isReactHook(context, node, "use") && isContextArgument(context, node));
 
 /**
  * True when `node` calls `useEffect`, including third-party wrappers with

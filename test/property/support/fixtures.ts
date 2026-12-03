@@ -213,6 +213,29 @@ export const contextTemplates: Template[] = [
       effect: ctx.effect("setIsDark(theme === 'dark')", "[theme]"),
     }),
   },
+  {
+    // A local `createContext` call is a context even without the name suffix.
+    expected: reports("no-derived-state", "avoidDerivedState"),
+    body: (ctx) => ({
+      pre: [
+        `const themeSource = createContext('light');`,
+        `const theme = ${ctx.use}(themeSource);`,
+        ctx.state("isDark", "setIsDark", "false"),
+      ],
+      effect: ctx.effect("setIsDark(theme === 'dark')", "[theme]"),
+    }),
+  },
+  {
+    // An imported context cannot be inspected, so the name is the signal.
+    expected: reports("no-derived-state", "avoidDerivedState"),
+    body: (ctx) => ({
+      pre: [
+        `const { theme } = ${ctx.use}(ThemeContext);`,
+        ctx.state("isDark", "setIsDark", "false"),
+      ],
+      effect: ctx.effect("setIsDark(theme === 'dark')", "[theme]"),
+    }),
+  },
 ];
 
 /** Ref reads are not render values. */

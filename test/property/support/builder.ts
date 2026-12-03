@@ -27,6 +27,8 @@ export interface TemplateContext {
   useEffect: string;
   useContext: string;
   useRef: string;
+  /** React 19 `use`, which reads a context or unwraps a promise. */
+  use: string;
   /** Adds a state declaration with the TypeScript wrapper applied. */
   state: (stateName: string, setterName: string, initial?: string) => string;
   /** The expression that reads the named prop or callback. */
@@ -141,6 +143,7 @@ export const buildContext = (
     useEffect: names.useEffect,
     useContext: names.useContext,
     useRef: names.useRef,
+    use: names.use,
     hopDeclarations,
     usedProps,
     bodyWrap,

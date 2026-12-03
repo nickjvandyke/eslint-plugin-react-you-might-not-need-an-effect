@@ -333,6 +333,32 @@ describe("effect call boundaries", () => {
 });
 
 // ---------------------------------------------------------------------------
+// React 19 use
+// ---------------------------------------------------------------------------
+
+describe("React 19 use", () => {
+  it("stays silent for a renamed imported context", () => {
+    // An imported context cannot be inspected. `Theme` has no `Context`
+    // suffix, so the plugin cannot tell it apart from a promise. Guessing
+    // would turn every `use(promise)` into a prop.
+    const code = js`
+      import { use, useEffect, useState } from 'react';
+      import { Theme as T } from './theme';
+
+      function List() {
+        const theme = use(T);
+        const [selection, setSelection] = useState();
+
+        useEffect(() => {
+          setSelection(null);
+        }, [theme]);
+      }
+    `;
+    assert.deepStrictEqual(lint(code), [], code);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Message wording
 // ---------------------------------------------------------------------------
 

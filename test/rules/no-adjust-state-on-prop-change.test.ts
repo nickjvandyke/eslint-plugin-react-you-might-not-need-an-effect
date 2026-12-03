@@ -154,6 +154,22 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
         }
       `,
     },
+    {
+      // A promise is not a context, so `use` must stay opaque here.
+      name: "Set state to literal when a `use(promise)` value changes",
+      code: js`
+        import { use, useEffect, useState } from 'react';
+
+        function Items() {
+          const data = use(fetchData());
+          const [selection, setSelection] = useState();
+
+          useEffect(() => {
+            setSelection(null);
+          }, [data]);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -265,6 +281,27 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       code: js`
         function List() {
           const { items } = useContext(ListContext);
+          const [selection, setSelection] = useState();
+
+          useEffect(() => {
+            setSelection(null);
+          }, [items]);
+        }
+      `,
+      errors: error("avoidAdjustingStateWhenAValueChanges", {
+        state: "selection",
+        values: "`items`",
+      }),
+    },
+    {
+      name: "Set state to literal when React 19 `use(Context)` changes",
+      code: js`
+        import { createContext, use, useEffect, useState } from 'react';
+
+        const ListContext = createContext(null);
+
+        function List() {
+          const { items } = use(ListContext);
           const [selection, setSelection] = useState();
 
           useEffect(() => {

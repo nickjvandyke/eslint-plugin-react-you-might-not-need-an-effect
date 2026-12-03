@@ -3,6 +3,8 @@ export interface PartitionHelpers {
   prop: (name: string) => string;
   useRef: string;
   useContext: string;
+  /** React 19 `use`, which reads a context or unwraps a promise. */
+  use: string;
 }
 
 export interface TriggerSource {
@@ -50,6 +52,13 @@ export const triggerSources: TriggerSource[] = [
     declarations: (helpers) => [
       `const theme = ${helpers.useContext}(ThemeContext);`,
     ],
+  },
+  {
+    name: "React 19 context value",
+    isState: false,
+    isExternal: true,
+    expression: () => "theme",
+    declarations: (helpers) => [`const theme = ${helpers.use}(ThemeContext);`],
   },
   {
     name: "global alias",

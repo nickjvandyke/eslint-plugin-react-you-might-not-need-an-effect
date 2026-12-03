@@ -99,13 +99,17 @@ const getRootCall = (node: Rule.Node): Rule.Node => {
 /**
  * True when `node` is a value of a hook call that returns a value independent
  * of its arguments, e.g. `useState(initialValue)` or `useQuery({ queryKey })`.
+ * React 19's `use` also returns a new root: `use(Context)` reads a context and
+ * `use(promise)` returns the resolved value.
  */
 const isHookRoot = (node: Rule.Node): boolean => {
   const root = getRootCall(node);
   if (root.type !== "CallExpression") return false;
   const name = getCalleeName(root.callee);
   return (
-    name !== undefined && isHookName(name) && !ARGUMENT_DERIVED_HOOKS.has(name)
+    name !== undefined &&
+    (isHookName(name) || name === "use") &&
+    !ARGUMENT_DERIVED_HOOKS.has(name)
   );
 };
 

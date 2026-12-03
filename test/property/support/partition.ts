@@ -19,6 +19,7 @@ export const partitionTemplate = (
       prop: ctx.prop,
       useRef: ctx.useRef,
       useContext: ctx.useContext,
+      use: ctx.use,
     };
     const dependency = ctx.hop(trigger.expression(helpers));
     const value = written.value(dependency);
