@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/compare/v1.3.4...v1.4.0) (2026-12-03)
+
+
+### Features
+
+* recognize `useReducer` state ([516a0a2](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/516a0a2465e0621e9fa1997d4035b06f7e5ff1e3))
+* recognize React 19 `use(Context)` as a context read ([992d060](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/992d060cdc9f3498fdeb518092527d059b032872))
+
+
+### Bug Fixes
+
+* name the changing value more precisely in rule messages ([b895af7](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/b895af71b46779d30eaf9aa5a6b99fdd9cf01622))
+* **no-event-handler:** report each condition source once ([2fbe0db](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/2fbe0db8075d42aa1f8c0abe3f3791add522c25d))
+* **no-event-handler:** report short-circuit guards ([9fb44a5](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/9fb44a5414bb4767bf99dacbb39c3c2ad48373ec))
+
 ## [1.3.4](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/compare/v1.3.3...v1.3.4) (2026-12-01)
 
 
