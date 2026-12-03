@@ -41,33 +41,43 @@ const rule: Rule.RuleModule = {
       getSynchronousFunctions(context, effect).forEach((fn) => {
         getDownstreamNodes(context, fn, "IfStatement")
           .filter((ifNode) => !ifNode.alternate)
-          .map((ifNode) => ifNode.test)
-          .flatMap((ifTestNode) => getDownstreamRefs(context, ifTestNode))
-          // A callback that may run later is not an event handler driven by the
-          // effect, so its conditions do not count.
-          .filter((ifTestRef) => isSynchronous(ifTestRef.identifier, fn))
-          .forEach((ifTestRef) => {
-            const upstreamRefs = getUpstreamRefs(context, ifTestRef);
+          .forEach((ifNode) => {
+            getDownstreamRefs(context, ifNode.test)
+              // A callback that may run later is not an event handler driven by
+              // the effect, so its conditions do not count.
+              .filter((ifTestRef) => isSynchronous(ifTestRef.identifier, fn))
+              .reduce((findings, ifTestRef) => {
+                const upstreamRefs = getUpstreamRefs(context, ifTestRef);
 
-            // Name the value that changes, not a local derived from it. When
-            // `if (valid)` reads a local computed from a prop, the parent
-            // changes the prop, not `valid`.
-            const stateRef = upstreamRefs.find((ref) => isState(context, ref));
-            if (stateRef) {
-              context.report({
-                node: ifTestRef.identifier,
-                messageId: "avoidEventHandler",
-                data: { name: stateRef.identifier.name },
-              });
-            }
-            const propRef = upstreamRefs.find((ref) => isProp(context, ref));
-            if (propRef) {
-              context.report({
-                node: ifTestRef.identifier,
-                messageId: "avoidPropHandler",
-                data: { name: propRef.identifier.name },
-              });
-            }
+                // Name the value that changes, not a local derived from it.
+                // When `if (valid)` reads a local computed from a prop, the
+                // parent changes the prop, not `valid`.
+                const stateRef = upstreamRefs.find((ref) =>
+                  isState(context, ref),
+                );
+                // Internal state wins: a condition that derives from both
+                // state and props reports the event handler, not the prop.
+                const propRef = stateRef
+                  ? undefined
+                  : upstreamRefs.find((ref) => isProp(context, ref));
+                const sourceRef = stateRef ?? propRef;
+                if (!sourceRef) return findings;
+
+                // One condition can read the same source several times, e.g.
+                // `if (data.name && data.name.length > 0)`. Keep the first
+                // report per source, so each source is reported once.
+                const source = sourceRef.resolved ?? sourceRef;
+                return findings.has(source)
+                  ? findings
+                  : findings.set(source, {
+                      node: ifTestRef.identifier,
+                      messageId: stateRef
+                        ? "avoidEventHandler"
+                        : "avoidPropHandler",
+                      data: { name: sourceRef.identifier.name },
+                    });
+              }, new Map<Scope.Reference | Scope.Variable, Rule.ReportDescriptor>())
+              .forEach((descriptor) => context.report(descriptor));
           });
       });
     },

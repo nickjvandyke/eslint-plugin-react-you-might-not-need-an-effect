@@ -210,16 +210,23 @@ ruleTester.run("no-event-handler", rule, {
           }, [dataToSubmit]);
         }
       `,
-      errors: [
-        {
-          messageId: "avoidEventHandler",
-          data: { name: "dataToSubmit" },
-        },
-        {
-          messageId: "avoidEventHandler",
-          data: { name: "dataToSubmit" },
-        },
-      ],
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Condition derived from state and props",
+      code: js`
+        function Form({ isValid }) {
+          const [dataToSubmit] = useState();
+          const ready = isValid && dataToSubmit.name;
+
+          useEffect(() => {
+            if (ready) {
+              submitData(dataToSubmit);
+            }
+          }, [ready]);
+        }
+      `,
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
     },
     {
       name: "Derived prop in multiple if tests",
