@@ -34,6 +34,19 @@ ruleTester.run("no-pass-data-to-parent", rule, {
       `,
     },
     {
+      // A reducer tuple holds component state, not an external hook value.
+      name: "Pass reducer state",
+      code: js`
+        const Child = ({ onChanged }) => {
+          const [count] = useReducer(reducer, 0);
+
+          useEffect(() => {
+            onChanged(count);
+          }, [onChanged, count]);
+        }
+      `,
+    },
+    {
       name: "Pass prop",
       code: js`
         const Child = ({ text, onTextChanged }) => {

@@ -31,6 +31,25 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
     },
     {
+      // A `key` remount would also reset the reducer state, which the effect
+      // leaves alone, so the effect is not a candidate for the `key` fix.
+      name: "Reset every useState when a prop changes, with reducer state present",
+      code: js`
+        function ProfilePage({ userId }) {
+          const [user, setUser] = useState(null);
+          const [comment, setComment] = useState('type something');
+          const [{ isEditing }, dispatch] = useReducer(reducer, {
+            isEditing: false,
+          });
+
+          useEffect(() => {
+            setUser(null);
+            setComment('type something');
+          }, [userId]);
+        }
+      `,
+    },
+    {
       // Because undefined !== null
       name: "Undefined state initializer compared to state setter with literal null",
       code: js`

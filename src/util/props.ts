@@ -12,6 +12,7 @@ import {
   isUseCallback,
   isUseContext,
   isUseMemo,
+  isUseReducer,
   isUseRef,
   isUseState,
 } from "./hooks.ts";
@@ -76,6 +77,7 @@ export const isExternalHookValue = (
     (init) =>
       isHookCall(init) &&
       !isUseState(context, init) &&
+      !isUseReducer(context, init) &&
       !isUseContext(context, init) &&
       !isUseRef(context, init) &&
       !isUseMemo(context, init) &&

@@ -138,6 +138,22 @@ ruleTester.run("no-pass-live-state-to-parent", rule, {
       }),
     },
     {
+      name: "Pass live reducer state",
+      code: js`
+        const Child = ({ onTextChanged }) => {
+          const [text] = useReducer(reducer, '');
+
+          useEffect(() => {
+            onTextChanged(text);
+          }, [onTextChanged, text]);
+        }
+      `,
+      errors: error("avoidPassingLiveStateToParentInComponent", {
+        state: "`text`",
+        name: "`Child`",
+      }),
+    },
+    {
       name: "Pass live derived internal state in custom hook",
       code: js`
         const useCustomHook = ({ onTextChanged }) => {

@@ -17,6 +17,7 @@ export const partitionTemplate = (
   body: (ctx) => {
     const helpers: PartitionHelpers = {
       prop: ctx.prop,
+      useReducer: ctx.useReducer,
       useRef: ctx.useRef,
       useContext: ctx.useContext,
       use: ctx.use,
@@ -44,9 +45,12 @@ export const expectedStateRule = (
   cleanup: boolean,
   hops: number,
 ): string | undefined => {
+  // The written value comes from the dependency only when both name the same
+  // value. `writtenSources` writes `a`, and only the `internal state` trigger
+  // declares `a`. A different state trigger makes this a chained update.
   const valueFromDependency =
     written.name === "dependency" ||
-    (written.name === "internal state" && trigger.isState);
+    (written.name === "internal state" && trigger.name === "internal state");
   // A ref or global is not render-safe, but a const hop turns it into an
   // ordinary local value.
   const renderTrigger = trigger.isState || trigger.isExternal || hops > 0;

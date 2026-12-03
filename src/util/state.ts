@@ -1,6 +1,6 @@
 import type { Rule, Scope } from "eslint";
 import { getSynchronousCallChain, someVariableInit } from "./ast.ts";
-import { isUseState } from "./hooks.ts";
+import { isUseReducer, isUseState } from "./hooks.ts";
 
 /**
  * Reads the local name from a pattern element, including defaults
@@ -18,18 +18,19 @@ const getPatternName = (
 };
 
 /**
- * Whether the reference is an element of a `useState` tuple.
+ * Whether the reference is an element of a hook tuple produced by `isHook`.
  * Index 0 is the state value, index 1 is the setter.
  */
-const isUseStateTupleElement = (
+const isHookTupleElement = (
   context: Rule.RuleContext,
   ref: Scope.Reference,
   index: 0 | 1,
+  isHook: (context: Rule.RuleContext, node: Rule.Node) => boolean,
 ): boolean =>
   someVariableInit(ref, (init, declarator) => {
     if (
       init.type !== "CallExpression" ||
-      !isUseState(context, init) ||
+      !isHook(context, init) ||
       declarator.id.type !== "ArrayPattern" ||
       declarator.id.elements.length > 2
     ) {
@@ -40,17 +41,26 @@ const isUseStateTupleElement = (
     );
   });
 
-/** True when `ref` is the state value of a `useState` tuple. */
+/**
+ * True when `ref` is the state value of a `useState` or `useReducer` tuple.
+ * Both hooks hold component state in index 0.
+ */
 export const isState = (
   context: Rule.RuleContext,
   ref: Scope.Reference,
-): boolean => isUseStateTupleElement(context, ref, 0);
+): boolean =>
+  isHookTupleElement(context, ref, 0, isUseState) ||
+  isHookTupleElement(context, ref, 0, isUseReducer);
 
-/** True when `ref` is the setter of a `useState` tuple. */
+/**
+ * True when `ref` is the setter of a `useState` tuple.
+ * A `useReducer` dispatch is not a state setter: it takes an action, not the
+ * next state value.
+ */
 export const isStateSetter = (
   context: Rule.RuleContext,
   ref: Scope.Reference,
-): boolean => isUseStateTupleElement(context, ref, 1);
+): boolean => isHookTupleElement(context, ref, 1, isUseState);
 
 /** True when the synchronous call chain from `ref` reaches a state setter. */
 export const isStateSetterCall = (

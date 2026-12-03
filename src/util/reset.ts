@@ -9,7 +9,7 @@ import {
 } from "./ast.ts";
 import { findEnclosingComponentOrHook } from "./components.ts";
 import type { Effect } from "./effect.ts";
-import { isUseState } from "./hooks.ts";
+import { isUseReducer, isUseState } from "./hooks.ts";
 import { formatReference } from "./messages.ts";
 import { isProp } from "./props.ts";
 import { getUseStateDeclarator, isStateSetterCall } from "./state.ts";
@@ -18,7 +18,7 @@ import { unwrapExpression } from "./typescript.ts";
 /**
  * Returns the prop that triggers a full state reset, if any.
  *
- * The effect must reset every `useState` value in the component to its initial
+ * The effect must reset every state value in the component to its initial
  * value. Any prop in the effect dependencies is then the trigger.
  */
 export const findPropUsedToResetAllState = (
@@ -54,7 +54,7 @@ export const findPropUsedToResetAllState = (
     stateSetterRefs.length > 0 &&
     everySynchronousCallSetsInitialValue &&
     stateSetterRefs.length ===
-      countUseStates(
+      countStateCalls(
         context,
         findEnclosingComponentOrHook(context, effectNode),
       );
@@ -163,9 +163,14 @@ const isSetStateToInitialValue = (
 };
 
 /**
- * Counts `useState` calls inside the component.
+ * Counts the state hooks inside the component.
+ *
+ * `useReducer` counts too, because its tuple holds component state. The effect
+ * cannot be a full reset unless it also resets the reducer state, and a
+ * dispatch is not a state setter. A `key` remount would reset that reducer
+ * state, so reporting the effect would change behavior.
  */
-const countUseStates = (
+const countStateCalls = (
   context: Rule.RuleContext,
   componentNode: Rule.Node | undefined,
 ): number => {
@@ -176,6 +181,6 @@ const countUseStates = (
   // Includes call arguments, so wrappers like `memo` and `forwardRef` expose
   // the function body that holds the hooks.
   return getDownstreamNodes(context, componentNode, "CallExpression").filter(
-    (node) => isUseState(context, node),
+    (node) => isUseState(context, node) || isUseReducer(context, node),
   ).length;
 };

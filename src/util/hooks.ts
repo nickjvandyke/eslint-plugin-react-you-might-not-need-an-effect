@@ -182,6 +182,11 @@ export const isUseState = (
   node: Rule.Node,
 ): boolean => isReactHook(context, node, "useState");
 
+export const isUseReducer = (
+  context: Rule.RuleContext,
+  node: Rule.Node,
+): boolean => isReactHook(context, node, "useReducer");
+
 export const isUseRef = (context: Rule.RuleContext, node: Rule.Node): boolean =>
   isReactHook(context, node, "useRef");
 

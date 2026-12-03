@@ -24,6 +24,7 @@ import { hopShapes, type HopShape } from "../axes/variable-hops.ts";
 
 export interface TemplateContext {
   useState: string;
+  useReducer: string;
   useEffect: string;
   useContext: string;
   useRef: string;
@@ -140,6 +141,7 @@ export const buildContext = (
 
   return {
     useState: names.useState,
+    useReducer: names.useReducer,
     useEffect: names.useEffect,
     useContext: names.useContext,
     useRef: names.useRef,

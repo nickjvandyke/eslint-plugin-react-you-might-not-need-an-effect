@@ -1,6 +1,7 @@
 export interface PartitionHelpers {
   /** The expression that reads the named prop or callback. */
   prop: (name: string) => string;
+  useReducer: string;
   useRef: string;
   useContext: string;
   /** React 19 `use`, which reads a context or unwraps a promise. */
@@ -22,6 +23,16 @@ export const triggerSources: TriggerSource[] = [
     isExternal: false,
     expression: () => "a",
     declarations: () => [],
+  },
+  {
+    // `useReducer` holds component state in index 0, like `useState`.
+    name: "reducer state",
+    isState: true,
+    isExternal: false,
+    expression: () => "reduced",
+    declarations: (helpers) => [
+      `const [reduced, reduce] = ${helpers.useReducer}(reducer, 0);`,
+    ],
   },
   {
     name: "prop",

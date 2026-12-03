@@ -128,6 +128,35 @@ ruleTester.run("no-chain-state-updates", rule, {
         }
       `,
     },
+    {
+      // A dispatch takes an action, not the next state value, so it is not a
+      // state setter.
+      name: "Dispatch a reducer action when state changes",
+      code: js`
+        function Counter() {
+          const [count, setCount] = useState(0);
+          const [, dispatch] = useReducer(reducer, 0);
+
+          useEffect(() => {
+            dispatch({ type: 'reset' });
+          }, [count]);
+        }
+      `,
+    },
+    {
+      // `reduced` is a dependency, so `no-derived-state` owns this case.
+      name: "Set state to a value derived from reducer state",
+      code: js`
+        function Counter() {
+          const [reduced] = useReducer(reducer, 0);
+          const [double, setDouble] = useState(0);
+
+          useEffect(() => {
+            setDouble(reduced * 2);
+          }, [reduced]);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -206,6 +235,23 @@ ruleTester.run("no-chain-state-updates", rule, {
       errors: error("avoidChainingStateUpdates", {
         state: "state",
         sources: "`otherState`",
+      }),
+    },
+    {
+      name: "Set state to literal when reducer state changes",
+      code: js`
+        function Game() {
+          const [round] = useReducer(reducer, 1);
+          const [isGameOver, setIsGameOver] = useState(false);
+
+          useEffect(() => {
+            setIsGameOver(true);
+          }, [round]);
+        }
+      `,
+      errors: error("avoidChainingStateUpdates", {
+        state: "isGameOver",
+        sources: "`round`",
       }),
     },
     {

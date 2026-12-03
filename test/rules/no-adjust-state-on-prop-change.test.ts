@@ -47,6 +47,20 @@ ruleTester.run("no-adjust-state-on-prop-change", rule, {
       `,
     },
     {
+      // Reducer state is internal state, so `no-chain-state-updates` owns it.
+      name: "Set state to literal when reducer state and a prop change",
+      code: js`
+        function List({ items }) {
+          const [count] = useReducer(reducer, 0);
+          const [selection, setSelection] = useState();
+
+          useEffect(() => {
+            setSelection(null);
+          }, [count, items]);
+        }
+      `,
+    },
+    {
       name: "Set state to a value derived from props",
       code: js`
         function Counter({ count }) {

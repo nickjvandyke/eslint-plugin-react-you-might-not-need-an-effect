@@ -36,6 +36,7 @@ export const importStyles: ImportStyle[] = [
 
 export interface HookNames {
   useState: string;
+  useReducer: string;
   useEffect: string;
   useContext: string;
   useRef: string;
@@ -57,6 +58,9 @@ export const resolvers = (style: ImportStyle): HookNames => {
         : hook;
   return {
     useState: member(style.form === "aliased" ? "useStateAlias" : "useState"),
+    useReducer: member(
+      style.form === "aliased" ? "useReducerAlias" : "useReducer",
+    ),
     useEffect: member(
       style.form === "aliased" ? "useEffectAlias" : "useEffect",
     ),
@@ -86,10 +90,11 @@ export const header = (
       ? [
           "useEffect as useEffectAlias",
           "useState as useStateAlias",
+          "useReducer as useReducerAlias",
           "useContext as useContextAlias",
           "useRef as useRefAlias",
           "use as useAlias",
         ]
-      : ["useEffect", "useState", "useContext", "useRef", "use"];
+      : ["useEffect", "useState", "useReducer", "useContext", "useRef", "use"];
   return `import { ${[...hooks, ...extras].join(", ")} } from '${style.module}';`;
 };

@@ -153,6 +153,21 @@ ruleTester.run("no-event-handler", rule, {
       errors: error("avoidEventHandler", { name: "dataToSubmit" }),
     },
     {
+      name: "Using reducer state to handle an event",
+      code: js`
+        function Form() {
+          const [dataToSubmit] = useReducer(reducer, null);
+
+          useEffect(() => {
+            if (dataToSubmit) {
+              submitData(dataToSubmit);
+            }
+          }, [dataToSubmit]);
+        }
+      `,
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+    {
       name: "Using state to handle an event and call a prop",
       code: js`
         function Form({ submitData }) {
