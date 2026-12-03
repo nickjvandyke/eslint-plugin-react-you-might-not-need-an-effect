@@ -25,7 +25,7 @@ function Form() {
 - **Edge-case obsessed:** Focuses on unusual syntax and heuristics to keep the signal-to-noise ratio high.
 - **Library-aware:** Recognizes popular third-party `useEffect` wrappers.
 
-> React's [`eslint-plugin-react-hooks/set-state-in-effect`](https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect) rule flags synchronous `setState` calls inside effects, helping prevent unnecessary re-renders. However, unnecessary _effects_ go far beyond this.
+> **Used by** [Docusaurus](https://github.com/meta/docusaurus) (Meta), [Primer](https://github.com/primer/react) (GitHub), [Sentry](https://github.com/getsentry/sentry), [Langfuse](https://github.com/langfuse/langfuse), [Clerk](https://github.com/clerk/javascript) and [700+ GitHub public repositories](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/network/dependents).
 
 ## 📦 Installation
 
@@ -129,6 +129,8 @@ Enforce these other rules in your codebase for more accurate analysis:
 ## 🔎 Rules
 
 See the [rule tests](./test/rules) for extensive (in)valid examples and the [property tests](./test/property) for the generated syntax combinations each rule is tested against.
+
+> React's [`eslint-plugin-react-hooks/set-state-in-effect`](https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect) rule flags synchronous `setState` calls inside effects, helping prevent unnecessary re-renders. However, unnecessary _effects_ go far beyond this.
 
 ### [no-derived-state](https://react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state)
 
