@@ -25,9 +25,9 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidEventHandler:
-        "Avoid using state and effects as an event handler. Instead, delete the effect and move this code into the event handler that changes `{{name}}`.",
+        "Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `{{name}}`.",
       avoidPropHandler:
-        "Avoid using props and effects as an event handler. Instead, delete the effect and move this code into the parent's event handler that changes `{{name}}`.",
+        "Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `{{name}}`.",
     },
   },
   create: (context) => ({
@@ -49,20 +49,23 @@ const rule: Rule.RuleModule = {
           .forEach((ifTestRef) => {
             const upstreamRefs = getUpstreamRefs(context, ifTestRef);
 
-            const name = ifTestRef.identifier.name;
-
-            if (upstreamRefs.some((ref) => isState(context, ref))) {
+            // Name the value that changes, not a local derived from it. When
+            // `if (valid)` reads a local computed from a prop, the parent
+            // changes the prop, not `valid`.
+            const stateRef = upstreamRefs.find((ref) => isState(context, ref));
+            if (stateRef) {
               context.report({
                 node: ifTestRef.identifier,
                 messageId: "avoidEventHandler",
-                data: { name },
+                data: { name: stateRef.identifier.name },
               });
             }
-            if (upstreamRefs.some((ref) => isProp(context, ref))) {
+            const propRef = upstreamRefs.find((ref) => isProp(context, ref));
+            if (propRef) {
               context.report({
                 node: ifTestRef.identifier,
                 messageId: "avoidPropHandler",
-                data: { name },
+                data: { name: propRef.identifier.name },
               });
             }
           });

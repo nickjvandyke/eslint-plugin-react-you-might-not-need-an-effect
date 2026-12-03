@@ -376,6 +376,59 @@ describe("message wording", () => {
     assert.strictEqual(message?.message, expected, code);
   });
 
+  it("asks for the derived value without prescribing an edit", () => {
+    const code = js`
+      function Form() {
+        const [firstName] = useState('Nick');
+        const [lastName] = useState('van Dyke');
+        const [fullName, setFullName] = useState('');
+
+        useEffect(() => {
+          setFullName(firstName + ' ' + lastName);
+        }, [firstName, lastName]);
+      }
+    `;
+    const [message] = lintMessages(code);
+    const expected =
+      "Avoid storing derived state. " +
+      "Instead, compute `fullName` during render.";
+    assert.strictEqual(message?.message, expected, code);
+  });
+
+  it("names the prop an event handler should change", () => {
+    const code = js`
+      function useSaveReferralCode(refCode) {
+        useEffect(() => {
+          const valid = validateReferralCode(refCode);
+          if (valid) saveReferredByCode(valid);
+        }, [refCode]);
+      }
+    `;
+    const [message] = lintMessages(code);
+    const expected =
+      "Avoid using props and effects as an event handler. " +
+      "Instead, move this code into the parent's event handler that " +
+      "changes `refCode`.";
+    assert.strictEqual(message?.message, expected, code);
+  });
+
+  it("names the prop as a copy-ready key expression", () => {
+    const code = js`
+      function ProfilePage({ user }) {
+        const [comment, setComment] = useState('type something');
+
+        useEffect(() => {
+          setComment('type something');
+        }, [user.id]);
+      }
+    `;
+    const [message] = lintMessages(code);
+    const expected =
+      "Avoid resetting all state when the prop `user.id` changes. " +
+      "Instead, add `key={user.id}` where the parent renders `ProfilePage`.";
+    assert.strictEqual(message?.message, expected, code);
+  });
+
   it("keeps a multi-line setter argument on one line", () => {
     const code = js`
       function C() {

@@ -221,8 +221,7 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       errors: [
         {
           messageId: "avoidResettingAllStateWhenAPropChanges",
-          // TODO: Ideally would be "user.id"
-          data: { prop: "user", name: "`ProfilePage`" },
+          data: { prop: "user.id", name: "`ProfilePage`" },
         },
       ],
     },

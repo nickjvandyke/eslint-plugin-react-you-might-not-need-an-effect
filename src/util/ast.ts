@@ -255,6 +255,28 @@ export const getCallExpr = (
 };
 
 /**
+ * Returns the outermost member access or call that reads a reference, e.g.
+ * `fetchData()` in `onFetched(fetchData())` or `w.location` in `w.location`.
+ * Stops when the reference is neither the object of a member access nor the
+ * callee of a call, so a plain argument keeps its name.
+ */
+export const getReadExpression = (ref: Scope.Reference): Rule.Node => {
+  let node: Rule.Node = ref.identifier;
+  while (true) {
+    const parent: Rule.Node = node.parent;
+    if (parent.type === "MemberExpression" && parent.object === node) {
+      node = parent;
+    } else if (parent.type === "CallExpression" && parent.callee === node) {
+      node = parent;
+    } else if (isWrapper(parent) && parent.expression === node) {
+      node = parent;
+    } else {
+      return node;
+    }
+  }
+};
+
+/**
  * Collects the references inside the arguments of the calls on the synchronous
  * chain from `ref` that lead to a target matched by `isTarget`, plus their own
  * upstream references.

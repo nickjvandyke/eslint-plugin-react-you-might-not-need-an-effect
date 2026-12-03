@@ -10,6 +10,7 @@ import {
 import { findEnclosingComponentOrHook } from "./components.ts";
 import type { Effect } from "./effect.ts";
 import { isUseState } from "./hooks.ts";
+import { formatReference } from "./messages.ts";
 import { isProp } from "./props.ts";
 import { getUseStateDeclarator, isStateSetterCall } from "./state.ts";
 import { unwrapExpression } from "./typescript.ts";
@@ -24,7 +25,7 @@ export const findPropUsedToResetAllState = (
   context: Rule.RuleContext,
   effect: Effect,
   effectNode: Rule.Node,
-): Scope.Reference | undefined => {
+): string | undefined => {
   const synchronousSetterRefs = effect.fnRefs
     // A setter inside a callback that may run later does not reset state when
     // the effect runs, so it does not count.
@@ -58,11 +59,22 @@ export const findPropUsedToResetAllState = (
         findEnclosingComponentOrHook(context, effectNode),
       );
 
-  return isAllStateReset
-    ? effect.depsRefs
-        .flatMap((ref) => getUpstreamRefs(context, ref))
-        .find((ref) => isProp(context, ref))
-    : undefined;
+  if (!isAllStateReset) return undefined;
+
+  for (const depRef of effect.depsRefs) {
+    const triggerRef = getUpstreamRefs(context, depRef).find((ref) =>
+      isProp(context, ref),
+    );
+    if (!triggerRef) continue;
+
+    // Name the dependency expression when it reads the trigger directly, so
+    // `[user.id]` yields `user.id` and not the whole `user` object. A trigger
+    // reached through a local alias keeps the name the parent changes.
+    return triggerRef === depRef
+      ? formatReference(context, depRef)
+      : triggerRef.identifier.name;
+  }
+  return undefined;
 };
 
 /**

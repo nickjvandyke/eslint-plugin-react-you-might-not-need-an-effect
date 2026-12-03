@@ -18,7 +18,7 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidResettingAllStateWhenAPropChanges:
-        "Avoid resetting all state when a prop changes. Instead, delete the effect and add `{{prop}}` as the `key` prop where the parent renders {{name}}.",
+        "Avoid resetting all state when the prop `{{prop}}` changes. Instead, add `key={{{prop}}}` where the parent renders {{name}}.",
     },
   },
   create: (context) => ({
@@ -29,22 +29,17 @@ const rule: Rule.RuleModule = {
       const containingNode = findEnclosingComponentOrHook(context, node);
       if (containingNode && isCustomHook(containingNode)) return;
 
-      const propUsedToResetAllState = findPropUsedToResetAllState(
-        context,
-        effect,
-        node,
-      );
+      const prop = findPropUsedToResetAllState(context, effect, node);
+      if (!prop) return;
 
-      if (propUsedToResetAllState) {
-        context.report({
-          node: node,
-          messageId: "avoidResettingAllStateWhenAPropChanges",
-          data: {
-            prop: propUsedToResetAllState.identifier.name,
-            name: formatOwner(containingNode),
-          },
-        });
-      }
+      context.report({
+        node: node,
+        messageId: "avoidResettingAllStateWhenAPropChanges",
+        data: {
+          prop,
+          name: formatOwner(containingNode),
+        },
+      });
     },
   }),
 };

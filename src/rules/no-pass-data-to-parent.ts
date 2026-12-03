@@ -10,7 +10,7 @@ import {
   isCustomHook,
 } from "../util/components.ts";
 import { getEffect } from "../util/effect.ts";
-import { formatNames, formatOwner } from "../util/messages.ts";
+import { formatNames, formatOwner, formatReference } from "../util/messages.ts";
 import {
   isExternalHookValue,
   isExternalSource,
@@ -30,9 +30,9 @@ const rule: Rule.RuleModule = {
     schema: [],
     messages: {
       avoidPassingDataToParentInComponent:
-        "Avoid passing data to parents in an effect. Instead, delete the effect, load or compute {{data}} in the parent, and pass it down to {{name}} as a prop.",
+        "Avoid passing data to parents in an effect. Instead, load or compute {{data}} in the parent and pass it down to {{name}} as a prop.",
       avoidPassingDataToParentInHook:
-        "Avoid passing data to parents in an effect. Instead, delete the effect and return {{data}} from {{name}}.",
+        "Avoid passing data to parents in an effect. Instead, return {{data}} from {{name}}.",
     },
   },
   create: (context) => ({
@@ -69,7 +69,9 @@ const rule: Rule.RuleModule = {
                   (isProp(context, argRef) &&
                     getCallExpr(argRef) !== undefined),
               )
-              .map((argRef) => argRef.identifier.name),
+              // Name the expression that reads the value, so the message says
+              // `fetchData()` and `w.location`, not `fetchData` and `w`.
+              .map((argRef) => formatReference(context, argRef)),
           ];
           const dataNames = [...new Set(names)];
           if (dataNames.length === 0) return;

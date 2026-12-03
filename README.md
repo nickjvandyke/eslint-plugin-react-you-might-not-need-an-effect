@@ -12,7 +12,7 @@ function Form() {
 
   const [fullName, setFullName] = useState("");
   useEffect(() => {
-    // ❌ Avoid storing derived state. Instead, compute `fullName` during render and delete the corresponding `useState` call.
+    // ❌ Avoid storing derived state. Instead, compute `fullName` during render.
     // 📖 react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state
     setFullName(firstName + " " + lastName);
   }, [firstName, lastName]);
@@ -141,7 +141,7 @@ function Form() {
 
   const [fullName, setFullName] = useState("");
   useEffect(() => {
-    // ❌ Avoid storing derived state. Instead, compute `fullName` during render and delete the corresponding `useState` call.
+    // ❌ Avoid storing derived state. Instead, compute `fullName` during render.
     // 📖 react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state
     setFullName(firstName + " " + lastName);
   }, [firstName, lastName]);
@@ -177,7 +177,7 @@ function Form() {
 
   useEffect(() => {
     if (dataToSubmit) {
-      // ❌ Avoid using state and effects as an event handler. Instead, delete the effect and move this code into the event handler that changes `dataToSubmit`.
+      // ❌ Avoid using state and effects as an event handler. Instead, move this code into the event handler that changes `dataToSubmit`.
       // 📖 react.dev/learn/you-might-not-need-an-effect#sharing-logic-between-event-handlers
       submitData(dataToSubmit);
     }
@@ -191,7 +191,7 @@ Disallow using props and an effect as an event handler:
 function ProductPage({ product, addToCart }) {
   useEffect(() => {
     if (product.isInCart) {
-      // ❌ Avoid using props and effects as an event handler. Instead, delete the effect and move this code into the parent's event handler that changes `product`.
+      // ❌ Avoid using props and effects as an event handler. Instead, move this code into the parent's event handler that changes `product`.
       // 📖 react.dev/learn/you-might-not-need-an-effect#sharing-logic-between-event-handlers
       showNotification(`Added ${product.name} to the shopping cart!`);
     }
@@ -240,7 +240,7 @@ function List({ items }) {
   const [selection, setSelection] = useState(null);
 
   useEffect(() => {
-    // ❌ Avoid resetting all state when a prop changes. Instead, delete the effect and add `items` as the `key` prop where the parent renders `List`.
+    // ❌ Avoid resetting all state when the prop `items` changes. Instead, add `key={items}` where the parent renders `List`.
     // 📖 react.dev/learn/you-might-not-need-an-effect#resetting-all-state-when-a-prop-changes
     setSelection(null);
   }, [items]);
@@ -256,7 +256,7 @@ function Child({ onTextChanged }) {
   const [text, setText] = useState();
 
   useEffect(() => {
-    // ❌ Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, lift `text` to the parent, and pass it down to `Child` as a prop.
+    // ❌ Avoid passing live state to parents in an effect. Instead, lift `text` to the parent and pass it down to `Child` as a prop.
     // 📖 react.dev/learn/you-might-not-need-an-effect#notifying-parent-components-about-state-changes
     onTextChanged(text);
   }, [onTextChanged, text]);
@@ -270,7 +270,7 @@ const useCustomHook = ({ onTextChanged }) => {
   const [text, setText] = useState();
 
   useEffect(() => {
-    // ❌ Avoid passing live state to parents in an effect. Instead, delete the effect and the local state, and return `text` from `useCustomHook`.
+    // ❌ Avoid passing live state to parents in an effect. Instead, return `text` from `useCustomHook`.
     // 📖 react.dev/learn/you-might-not-need-an-effect#notifying-parent-components-about-state-changes
     onTextChanged(text);
   }, [onTextChanged, text]);
@@ -286,7 +286,7 @@ function Child({ onDataFetched }) {
   const { data } = useQuery("/data");
 
   useEffect(() => {
-    // ❌ Avoid passing data to parents in an effect. Instead, delete the effect, load or compute `data` in the parent, and pass it down to `Child` as a prop.
+    // ❌ Avoid passing data to parents in an effect. Instead, load or compute `data` in the parent and pass it down to `Child` as a prop.
     // 📖 react.dev/learn/you-might-not-need-an-effect#passing-data-to-the-parent
     onDataFetched(data);
   }, [data, onDataFetched]);
@@ -300,7 +300,7 @@ const useCustomHook = ({ onFetched }) => {
   const { data } = useQuery("/data");
 
   useEffect(() => {
-    // ❌ Avoid passing data to parents in an effect. Instead, delete the effect and return `data` from `useCustomHook`.
+    // ❌ Avoid passing data to parents in an effect. Instead, return `data` from `useCustomHook`.
     // 📖 react.dev/learn/you-might-not-need-an-effect#passing-data-to-the-parent
     onFetched(data);
   }, [onFetched, data]);

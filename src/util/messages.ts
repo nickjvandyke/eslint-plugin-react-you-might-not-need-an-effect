@@ -1,4 +1,5 @@
-import type { Rule } from "eslint";
+import type { Rule, Scope } from "eslint";
+import { getReadExpression } from "./ast.ts";
 import { getComponentOrHookName } from "./components.ts";
 
 /**
@@ -17,6 +18,17 @@ export const formatNames = (names: readonly string[]): string => {
  */
 export const formatExpression = (text: string): string =>
   text.replace(/\s+/g, " ").trim();
+
+/**
+ * Formats the expression a reference reads, so a message names what the code
+ * actually passes. `fetchData` becomes `fetchData()`, and `w` in `w.location`
+ * becomes `w.location`.
+ */
+export const formatReference = (
+  context: Rule.RuleContext,
+  ref: Scope.Reference,
+): string =>
+  formatExpression(context.sourceCode.getText(getReadExpression(ref)));
 
 /**
  * Names the component or custom hook that owns an effect. Falls back to a

@@ -51,7 +51,7 @@ ruleTester.run("no-event-handler", rule, {
           }, [refCode])
         }
       `,
-      errors: error("avoidPropHandler", { name: "valid" }),
+      errors: error("avoidPropHandler", { name: "refCode" }),
     },
     {
       // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/70
@@ -80,7 +80,7 @@ ruleTester.run("no-event-handler", rule, {
           }, [klarnaEnabled, klarnaAppId]);
         }
       `,
-      errors: error("avoidEventHandler", { name: "klarnaEnabled" }),
+      errors: error("avoidEventHandler", { name: "countryCode" }),
     },
     {
       name: "Using props to handle an event and call an external function",
@@ -223,12 +223,12 @@ ruleTester.run("no-event-handler", rule, {
       errors: [
         {
           messageId: "avoidPropHandler",
-          data: { name: "derived" },
+          data: { name: "value" },
           line: 8,
         },
         {
           messageId: "avoidPropHandler",
-          data: { name: "derived" },
+          data: { name: "value" },
           line: 9,
         },
       ],
