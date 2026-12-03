@@ -34,6 +34,29 @@ ruleTester.run("no-event-handler", rule, {
         }
       `,
     },
+    {
+      name: "Short-circuit used as a value, not a guard",
+      code: js`
+        function Form({ dataToSubmit }) {
+          useEffect(() => {
+            const label = dataToSubmit && 'Submit';
+            track(label);
+          }, [dataToSubmit]);
+        }
+      `,
+    },
+    {
+      name: "Short-circuit guard in a later callback",
+      code: js`
+        function Form({ dataToSubmit }) {
+          useEffect(() => {
+            fetch('/form').then(() => {
+              dataToSubmit && submitData(dataToSubmit);
+            });
+          }, [dataToSubmit]);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -269,6 +292,79 @@ ruleTester.run("no-event-handler", rule, {
         }
       `,
       errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Short-circuit guard on a prop",
+      code: js`
+        function Form({ dataToSubmit }) {
+          useEffect(() => {
+            dataToSubmit && submitData(dataToSubmit);
+          }, [dataToSubmit]);
+        }
+      `,
+      errors: error("avoidPropHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Short-circuit guard on state",
+      code: js`
+        function Form() {
+          const [dataToSubmit, setDataToSubmit] = useState();
+
+          useEffect(() => {
+            dataToSubmit && submitData(dataToSubmit);
+          }, [dataToSubmit]);
+        }
+      `,
+      errors: error("avoidEventHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Short-circuit guard in a concise effect body",
+      code: js`
+        function Form({ dataToSubmit }) {
+          useEffect(() => dataToSubmit && submitData(dataToSubmit), [
+            dataToSubmit,
+          ]);
+        }
+      `,
+      errors: error("avoidPropHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Chained short-circuit guards",
+      code: js`
+        function Form({ isValid }) {
+          const [dataToSubmit] = useState();
+
+          useEffect(() => {
+            isValid && dataToSubmit && submitData(dataToSubmit);
+          }, [isValid, dataToSubmit]);
+        }
+      `,
+      errors: [
+        { messageId: "avoidPropHandler", data: { name: "isValid" } },
+        { messageId: "avoidEventHandler", data: { name: "dataToSubmit" } },
+      ],
+    },
+    {
+      name: "Short-circuit guard inside an if test reports once",
+      code: js`
+        function Form({ dataToSubmit }) {
+          useEffect(() => {
+            if (dataToSubmit && submitData(dataToSubmit)) return;
+          }, [dataToSubmit]);
+        }
+      `,
+      errors: error("avoidPropHandler", { name: "dataToSubmit" }),
+    },
+    {
+      name: "Or short-circuit guard on a prop",
+      code: js`
+        function Form({ username }) {
+          useEffect(() => {
+            username || loadDefaultUser();
+          }, [username]);
+        }
+      `,
+      errors: error("avoidPropHandler", { name: "username" }),
     },
   ],
 });

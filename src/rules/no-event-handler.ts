@@ -39,50 +39,76 @@ const rule: Rule.RuleModule = {
       // That'd overlap with other rules though... maybe just useRefs?
 
       getSynchronousFunctions(context, effect).forEach((fn) => {
-        getDownstreamNodes(context, fn, "IfStatement")
-          .filter((ifNode) => !ifNode.alternate)
-          .forEach((ifNode) => {
-            getDownstreamRefs(context, ifNode.test)
-              // A callback that may run later is not an event handler driven by
-              // the effect, so its conditions do not count.
-              .filter((ifTestRef) => isSynchronous(ifTestRef.identifier, fn))
-              .reduce((findings, ifTestRef) => {
-                const upstreamRefs = getUpstreamRefs(context, ifTestRef);
+        getGuardTests(context, fn).forEach((guardTest) => {
+          getDownstreamRefs(context, guardTest)
+            // A callback that may run later is not an event handler driven by
+            // the effect, so its conditions do not count.
+            .filter((guardRef) => isSynchronous(guardRef.identifier, fn))
+            .reduce((findings, guardRef) => {
+              const upstreamRefs = getUpstreamRefs(context, guardRef);
 
-                // Name the value that changes, not a local derived from it.
-                // When `if (valid)` reads a local computed from a prop, the
-                // parent changes the prop, not `valid`.
-                const stateRef = upstreamRefs.find((ref) =>
-                  isState(context, ref),
-                );
-                // Internal state wins: a condition that derives from both
-                // state and props reports the event handler, not the prop.
-                const propRef = stateRef
-                  ? undefined
-                  : upstreamRefs.find((ref) => isProp(context, ref));
-                const sourceRef = stateRef ?? propRef;
-                if (!sourceRef) return findings;
+              // Name the value that changes, not a local derived from it.
+              // When `if (valid)` reads a local computed from a prop, the
+              // parent changes the prop, not `valid`.
+              const stateRef = upstreamRefs.find((ref) =>
+                isState(context, ref),
+              );
+              // Internal state wins: a condition that derives from both
+              // state and props reports the event handler, not the prop.
+              const propRef = stateRef
+                ? undefined
+                : upstreamRefs.find((ref) => isProp(context, ref));
+              const sourceRef = stateRef ?? propRef;
+              if (!sourceRef) return findings;
 
-                // One condition can read the same source several times, e.g.
-                // `if (data.name && data.name.length > 0)`. Keep the first
-                // report per source, so each source is reported once.
-                const source = sourceRef.resolved ?? sourceRef;
-                return findings.has(source)
-                  ? findings
-                  : findings.set(source, {
-                      node: ifTestRef.identifier,
-                      messageId: stateRef
-                        ? "avoidEventHandler"
-                        : "avoidPropHandler",
-                      data: { name: sourceRef.identifier.name },
-                    });
-              }, new Map<Scope.Reference | Scope.Variable, Rule.ReportDescriptor>())
-              .forEach((descriptor) => context.report(descriptor));
-          });
+              // One condition can read the same source several times, e.g.
+              // `if (data.name && data.name.length > 0)`. Keep the first
+              // report per source, so each source is reported once.
+              const source = sourceRef.resolved ?? sourceRef;
+              return findings.has(source)
+                ? findings
+                : findings.set(source, {
+                    node: guardRef.identifier,
+                    messageId: stateRef
+                      ? "avoidEventHandler"
+                      : "avoidPropHandler",
+                    data: { name: sourceRef.identifier.name },
+                  });
+            }, new Map<Scope.Reference | Scope.Variable, Rule.ReportDescriptor>())
+            .forEach((descriptor) => context.report(descriptor));
+        });
       });
     },
   }),
 };
+
+/**
+ * The expressions that decide whether the effect runs an action, standing in
+ * for the event handler's condition: the test of an `if` with no `else`, and
+ * the left side of a discarded short-circuit chain such as
+ * `dataToSubmit && submit(dataToSubmit)`.
+ *
+ * A chain's left side holds every condition, so the action at the end does not
+ * count.
+ */
+const getGuardTests = (
+  context: Rule.RuleContext,
+  fn: FunctionNode,
+): Rule.Node[] => [
+  ...getDownstreamNodes(context, fn, "IfStatement")
+    .filter((ifNode) => !ifNode.alternate)
+    .map((ifNode) => ifNode.test),
+  ...getDownstreamNodes(context, fn, "LogicalExpression")
+    .filter(
+      (logicalNode) =>
+        (logicalNode.operator === "&&" || logicalNode.operator === "||") &&
+        // Only a discarded value acts as a guard. An assigned or returned
+        // chain is data. A concise arrow body is discarded too.
+        (logicalNode.parent === fn ||
+          logicalNode.parent.type === "ExpressionStatement"),
+    )
+    .map((logicalNode) => logicalNode.left),
+];
 
 /** The function held by a definition, if the definition holds one. */
 const getFunctionNode = (def: Scope.Definition): FunctionNode | undefined => {
