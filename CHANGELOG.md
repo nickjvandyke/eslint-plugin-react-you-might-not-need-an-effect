@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/compare/v1.4.0...v1.4.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* avoid prototype lookups in the effect hook table ([@nickjvandyke](https://github.com/nickjvandyke)) ([915d362](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/915d362e7ba3233709259bc7e0541496c144d2d3))
+
 ## [1.4.0](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/compare/v1.3.4...v1.4.0) (2026-12-03)
 
 
