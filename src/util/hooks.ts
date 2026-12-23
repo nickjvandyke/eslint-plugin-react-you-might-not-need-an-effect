@@ -19,19 +19,22 @@ const REACT_MODULES = new Set([
  * Layout, update-only, async, debounced, conditional, and interval wrappers are
  * excluded because their timing or cleanup differs.
  */
-const EFFECT_HOOKS: Record<string, Set<string>> = {
-  "react-use": new Set([
-    "useMount",
-    "useEffectOnce",
-    "useDeepCompareEffect",
-    "useCustomCompareEffect",
-  ]),
-  ahooks: new Set(["useMount", "useDeepCompareEffect"]),
-  "@react-hookz/web": new Set(["useMountEffect", "useDeepCompareEffect"]),
-  "@mantine/hooks": new Set(["useShallowEffect"]),
-  "primereact/hooks": new Set(["useMountEffect"]),
-  "use-deep-compare-effect": new Set(["default"]),
-};
+const EFFECT_HOOKS: Map<string, Set<string>> = new Map([
+  [
+    "react-use",
+    new Set([
+      "useMount",
+      "useEffectOnce",
+      "useDeepCompareEffect",
+      "useCustomCompareEffect",
+    ]),
+  ],
+  ["ahooks", new Set(["useMount", "useDeepCompareEffect"])],
+  ["@react-hookz/web", new Set(["useMountEffect", "useDeepCompareEffect"])],
+  ["@mantine/hooks", new Set(["useShallowEffect"])],
+  ["primereact/hooks", new Set(["useMountEffect"])],
+  ["use-deep-compare-effect", new Set(["default"])],
+]);
 
 /**
  * Resolves an identifier to the module it was imported from and the export name.
@@ -107,7 +110,7 @@ const isThirdPartyEffectHook = (
     const binding = getImportBinding(context, callee);
     if (!binding) return false;
 
-    return EFFECT_HOOKS[binding.source]?.has(binding.imported) ?? false;
+    return EFFECT_HOOKS.get(binding.source)?.has(binding.imported) ?? false;
   }
 
   if (callee.type === "MemberExpression" && !callee.computed) {
@@ -118,7 +121,7 @@ const isThirdPartyEffectHook = (
       const binding = getImportBinding(context, callee.object);
 
       if (binding?.imported === "namespace") {
-        return EFFECT_HOOKS[binding.source]?.has(property.name) ?? false;
+        return EFFECT_HOOKS.get(binding.source)?.has(property.name) ?? false;
       }
     }
   }

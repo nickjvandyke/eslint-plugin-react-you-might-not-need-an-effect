@@ -142,6 +142,19 @@ describe("third-party effect hooks", () => {
     });
   }
 
+  const prototypeNamedModules = [
+    ["default import", "import construct from 'constructor';\nconstruct();"],
+    ["toString import", "import render from 'toString';\nrender();"],
+    ["named import", "import { valueOf } from 'valueOf';\nvalueOf();"],
+    ["namespace import", "import * as proto from '__proto__';\nproto.read();"],
+  ];
+
+  for (const [label, code] of prototypeNamedModules) {
+    it(`ignores a module named like an Object prototype member (${label})`, () => {
+      assert.deepStrictEqual(lint(code), [], code);
+    });
+  }
+
   it("keeps a local useMount opaque", () => {
     const code = js`
       import { useState } from 'react';
