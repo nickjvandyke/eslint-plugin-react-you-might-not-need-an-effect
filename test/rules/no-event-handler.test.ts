@@ -57,6 +57,26 @@ ruleTester.run("no-event-handler", rule, {
         }
       `,
     },
+    {
+      // A ref belongs to this component, so the parent cannot move this write
+      // into its event handler.
+      // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/96
+      name: "Guarded write to a ref",
+      code: js`
+        const SessionContext = createContext(null);
+
+        function Tracker() {
+          const session = useContext(SessionContext);
+          const lastSession = useRef(session);
+
+          useEffect(() => {
+            if (session) {
+              lastSession.current = session;
+            }
+          }, [session]);
+        }
+      `,
+    },
   ],
   invalid: [
     {
