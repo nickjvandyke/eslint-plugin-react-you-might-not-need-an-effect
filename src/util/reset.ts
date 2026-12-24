@@ -9,7 +9,7 @@ import {
 } from "./ast.ts";
 import { findEnclosingComponentOrHook } from "./components.ts";
 import type { Effect } from "./effect.ts";
-import { isUseReducer, isUseState } from "./hooks.ts";
+import { isUseReducer, isUseRef, isUseState } from "./hooks.ts";
 import { formatReference } from "./messages.ts";
 import { isProp } from "./props.ts";
 import { getUseStateDeclarator, isStateSetterCall } from "./state.ts";
@@ -169,6 +169,9 @@ const isSetStateToInitialValue = (
  * cannot be a full reset unless it also resets the reducer state, and a
  * dispatch is not a state setter. A `key` remount would reset that reducer
  * state, so reporting the effect would change behavior.
+ *
+ * `useRef` counts too, because a `key` remount would reset the ref as well,
+ * which the effect leaves alone.
  */
 const countStateCalls = (
   context: Rule.RuleContext,
@@ -181,6 +184,9 @@ const countStateCalls = (
   // Includes call arguments, so wrappers like `memo` and `forwardRef` expose
   // the function body that holds the hooks.
   return getDownstreamNodes(context, componentNode, "CallExpression").filter(
-    (node) => isUseState(context, node) || isUseReducer(context, node),
+    (node) =>
+      isUseState(context, node) ||
+      isUseReducer(context, node) ||
+      isUseRef(context, node),
   ).length;
 };

@@ -50,6 +50,22 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       `,
     },
     {
+      // A `key` remount would also reset the ref, which the effect leaves
+      // alone, so the effect is not a candidate for the `key` fix.
+      // https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/97
+      name: "Reset every useState when a prop changes, with a ref present",
+      code: js`
+        function Player({ trackId }) {
+          const [position, setPosition] = useState(0);
+          const plays = useRef(0);
+
+          useEffect(() => {
+            setPosition(0);
+          }, [trackId]);
+        }
+      `,
+    },
+    {
       // Because undefined !== null
       name: "Undefined state initializer compared to state setter with literal null",
       code: js`
