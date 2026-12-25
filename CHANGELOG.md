@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/compare/v1.4.1...v1.4.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* classify imported hooks by resolved name ([@nickjvandyke](https://github.com/nickjvandyke)) ([987d382](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/987d3825be9f4fcb0d9c109015ed3d129956308d))
+* **no-reset-all-state-on-prop-change:** skip key suggestion when a ref exists ([#98](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/issues/98)) (@BalderSKY) ([401bf40](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/commit/401bf40911adcf8b7185c3a6861bffa69ffaa9cd))
+
 ## [1.4.1](https://github.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/compare/v1.4.0...v1.4.1) (2026-12-23)
 
 
