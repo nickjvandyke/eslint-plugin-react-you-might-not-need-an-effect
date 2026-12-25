@@ -119,6 +119,8 @@ export default defineConfig({
 });
 ```
 
+> **Why not an Oxlint-native port?** The plugin takes [~0.5% of lint time on `meta/docusaurus`](./benchmark/README.md#why-not-an-oxlint-native-port). One ESLint plugin serves both linters. The Oxlint bridge is [tested](./test/integration/oxlint.test.ts) to [preserve findings](./test/property/oxlint.test.ts) in CI and weekly against the latest Oxlint.
+
 ### Suggested
 
 Enforce these other rules in your codebase for more accurate analysis:
