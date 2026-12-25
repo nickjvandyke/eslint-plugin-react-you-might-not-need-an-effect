@@ -162,10 +162,13 @@ const isReactHook = (
   const callee = unwrapExpression(node.callee);
 
   if (callee.type === "Identifier") {
-    // Fast path, also covers globals, UMD builds, and auto-imported hooks.
-    if (callee.name === hookName) return true;
-
-    return getReactImport(context, callee) === hookName;
+    // Prefer the resolved import, so `import { useState as useRef }` is
+    // classified only as `useState`. Fall back to the local name for globals,
+    // UMD builds, and auto-imported hooks.
+    const imported = getReactImport(context, callee);
+    return imported !== undefined
+      ? imported === hookName
+      : callee.name === hookName;
   }
 
   if (callee.type === "MemberExpression") {

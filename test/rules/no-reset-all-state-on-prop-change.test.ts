@@ -315,6 +315,26 @@ ruleTester.run("no-reset-all-state-on-prop-change", rule, {
       }),
     },
     {
+      // The local name matches `useRef`, but the resolved import is `useState`.
+      // It must count only as a `useState` hook.
+      name: "Reset all state when a useState import is aliased as useRef",
+      code: js`
+        import { useState as useRef } from "react";
+
+        function ProfilePage({ userId }) {
+          const [user, setUser] = useRef(null);
+
+          useEffect(() => {
+            setUser(null);
+          }, [userId]);
+        }
+      `,
+      errors: error("avoidResettingAllStateWhenAPropChanges", {
+        prop: "userId",
+        name: "`ProfilePage`",
+      }),
+    },
+    {
       name: "Reset all state via a wrapper setter",
       code: js`
         function ProfilePage({ userId }) {
