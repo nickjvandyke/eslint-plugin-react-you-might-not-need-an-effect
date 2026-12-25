@@ -37,7 +37,7 @@ yarn build
 yarn test
 ```
 
-Include a test with each behavior change. Read [AGENTS.md](./AGENTS.md) for test placement and conventions. Do not add runtime dependencies.
+Include a test with each behavior change. Read [AGENTS.md](./AGENTS.md) for test placement and conventions. Follow its [commit message policy](./AGENTS.md#commit-messages); release-please releases a new version from the commit type. Do not add runtime dependencies.
 
 Contributions are released under the [MIT license](./LICENSE).
 

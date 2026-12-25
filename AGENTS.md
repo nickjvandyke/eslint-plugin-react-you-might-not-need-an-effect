@@ -17,6 +17,15 @@ Run order (CI match): `typecheck → lint → format:check → build → test`
 
 `test/setup.ts` parses `FC_RUNS` and `FC_SEED`, then applies them to fast-check once per test process. `FC_RUNS` sets the draws (default 1000, positive integer). `FC_SEED` replays a failure from the seed that fast-check prints. Invalid values stop the run at startup.
 
+## Commit messages
+
+Use Conventional Commits. release-please picks the version bump from the commit type. Apply the [ESLint semantic versioning policy](https://github.com/eslint/eslint#semantic-versioning-policy) to this plugin as follows:
+
+- **`fix:` (patch)** — the plugin reports fewer errors: false-positive fixes and error location fixes.
+- **`feat:` (minor)** — the plugin reports more errors: false-negative fixes, new rules that are off by default, new opt-in rule options, rule deprecations.
+- **`feat!:` or a `BREAKING CHANGE:` footer (major)** — the plugin reports more errors by default: a new rule in `recommended` or `strict`, a new option default that flags more code, a removed rule or option.
+- **`docs:`, `chore:`, `test:`, `refactor:`, `ci:` (no release)** — the change cannot change diagnostics.
+
 ## Project structure
 
 - **Single package** (not a monorepo). Package manager: `yarn 4.12.0`, `nodeLinker: node-modules` (not PnP).
