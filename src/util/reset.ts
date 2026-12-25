@@ -1,10 +1,12 @@
 import type { Rule, Scope } from "eslint";
+import type { CallExpressionNode } from "./ast.ts";
 import {
   getCallExpr,
   getDownstreamNodes,
   getRef,
   getSynchronousCallChain,
   getUpstreamRefs,
+  isDefined,
   isSynchronous,
 } from "./ast.ts";
 import { findEnclosingComponentOrHook } from "./components.ts";
@@ -26,7 +28,45 @@ export const findPropUsedToResetAllState = (
   effect: Effect,
   effectNode: Rule.Node,
 ): string | undefined => {
-  const synchronousSetterRefs = effect.fnRefs
+  if (!isFullStateReset(context, effect, effectNode)) {
+    return undefined;
+  }
+
+  return findTriggerPropName(context, effect.depsRefs);
+};
+
+/**
+ * Returns the name of the first dependency prop, following upstream aliases.
+ */
+const findTriggerPropName = (
+  context: Rule.RuleContext,
+  depsRefs: Scope.Reference[],
+): string | undefined => {
+  const triggerRef = depsRefs
+    .flatMap((depRef) => getUpstreamRefs(context, depRef))
+    .find((ref) => isProp(context, ref));
+  if (!triggerRef) return undefined;
+
+  // Name the dependency expression when it reads the trigger directly, so
+  // `[user.id]` yields `user.id` and not the whole `user` object. A trigger
+  // reached through a local alias keeps the name the parent changes.
+  return depsRefs.includes(triggerRef)
+    ? formatReference(context, triggerRef)
+    : triggerRef.identifier.name;
+};
+
+/**
+ * True when the effect resets every state hook in its component to its
+ * initial value.
+ */
+const isFullStateReset = (
+  context: Rule.RuleContext,
+  effect: Effect,
+  effectNode: Rule.Node,
+): boolean => {
+  // Only `useState` has a setter. A reducer dispatch takes an action, not the
+  // next state value, so only `useState` setter calls count as resets here.
+  const synchronousUseStateSetterRefs = effect.fnRefs
     // A setter inside a callback that may run later does not reset state when
     // the effect runs, so it does not count.
     .filter((ref) => isSynchronous(ref.identifier, effect.fn))
@@ -35,46 +75,30 @@ export const findPropUsedToResetAllState = (
   // Check every call before deduplicating. An effect that resets state and then
   // overwrites it in a second call is not a reset, even though the state itself
   // only appears once after deduplication.
-  const everySynchronousCallSetsInitialValue = synchronousSetterRefs.every(
-    (ref) => isSetStateToInitialValue(context, ref),
+  const everySetterCallWritesInitialValue = synchronousUseStateSetterRefs.every(
+    (ref) => writesInitialStateValue(context, ref),
   );
+  if (!everySetterCallWritesInitialValue) return false;
 
-  const seenDeclarators = new Set<Rule.Node>();
-  const stateSetterRefs = synchronousSetterRefs
-    // The same setter can be reached more than once in one effect, e.g. by a
-    // helper call and a direct call. Count each state once.
-    .filter((ref) => {
-      const declarator = getUseStateDeclarator(context, ref);
-      if (!declarator || seenDeclarators.has(declarator)) return false;
-      seenDeclarators.add(declarator);
-      return true;
-    });
+  // The same setter can be reached more than once in one effect, e.g. by a
+  // helper call and a direct call. Count each state once.
+  const resetUseStateDeclarators = new Set(
+    synchronousUseStateSetterRefs
+      .map((ref) => getUseStateDeclarator(context, ref))
+      .filter(isDefined),
+  );
+  if (resetUseStateDeclarators.size === 0) return false;
 
-  const isAllStateReset =
-    stateSetterRefs.length > 0 &&
-    everySynchronousCallSetsInitialValue &&
-    stateSetterRefs.length ===
-      countStateCalls(
-        context,
-        findEnclosingComponentOrHook(context, effectNode),
-      );
+  const componentNode = findEnclosingComponentOrHook(context, effectNode);
+  const hooksResetByKey = countHooksResetByKey(context, componentNode);
 
-  if (!isAllStateReset) return undefined;
-
-  for (const depRef of effect.depsRefs) {
-    const triggerRef = getUpstreamRefs(context, depRef).find((ref) =>
-      isProp(context, ref),
-    );
-    if (!triggerRef) continue;
-
-    // Name the dependency expression when it reads the trigger directly, so
-    // `[user.id]` yields `user.id` and not the whole `user` object. A trigger
-    // reached through a local alias keeps the name the parent changes.
-    return triggerRef === depRef
-      ? formatReference(context, depRef)
-      : triggerRef.identifier.name;
-  }
-  return undefined;
+  // Reducer state and refs have no setter that resets their values here, so
+  // they prevent a full reset. Otherwise every `useState` hook must be reset.
+  return (
+    hooksResetByKey.useReducer === 0 &&
+    hooksResetByKey.useRef === 0 &&
+    resetUseStateDeclarators.size === hooksResetByKey.useState
+  );
 };
 
 /**
@@ -93,15 +117,13 @@ const isParameterIdentifier = (
 };
 
 /**
- * True when the setter writes the same value that `useState` uses as its
- * initial value. Follows wrapper setters and treats a missing argument as
- * `undefined`. Compares the source text of the written value and the
- * initializer.
+ * Returns the state setter call that writes the value, following wrapper
+ * setters that forward a parameter.
  */
-const isSetStateToInitialValue = (
+const getSetterCall = (
   context: Rule.RuleContext,
   setterRef: Scope.Reference,
-): boolean => {
+): CallExpressionNode | undefined => {
   // A helper or alias may call the state setter itself. The chain runs from the
   // outermost call to the call that reaches the setter. Start at the innermost
   // call, which carries the written value, and step outward only while that
@@ -127,6 +149,24 @@ const isSetStateToInitialValue = (
     index++;
     callExpr = getCallExpr(setterCalls[index]);
   }
+  return callExpr;
+};
+
+/** True when `node` is missing or is the identifier `undefined`. */
+const isUndefinedValue = (node: Rule.Node | undefined): boolean =>
+  node === undefined || ("name" in node && node.name === "undefined");
+
+/**
+ * True when the setter writes the same value that `useState` uses as its
+ * initial value. Follows wrapper setters and treats a missing argument as
+ * `undefined`. Compares the source text of the written value and the
+ * initializer.
+ */
+const writesInitialStateValue = (
+  context: Rule.RuleContext,
+  setterRef: Scope.Reference,
+): boolean => {
+  const callExpr = getSetterCall(context, setterRef);
   if (!callExpr) return false;
   const rawSetStateToValue = callExpr.arguments[0];
   const setStateToValue = rawSetStateToValue
@@ -142,13 +182,14 @@ const isSetStateToInitialValue = (
     : undefined;
 
   // `useState()` (with no args) defaults to `undefined`,
-  // so ommitting the arg is equivalent to passing `undefined`.
+  // so omitting the arg is equivalent to passing `undefined`.
   // Technically this would false positive if they shadowed
   // `undefined` in only one of the scopes (only possible via `var`),
   // but I hope no one would do that.
-  const isUndefined = (node: Rule.Node | undefined): boolean =>
-    node === undefined || ("name" in node && node.name === "undefined");
-  if (isUndefined(setStateToValue) && isUndefined(stateInitialValue)) {
+  if (
+    isUndefinedValue(setStateToValue) &&
+    isUndefinedValue(stateInitialValue)
+  ) {
     return true;
   }
 
@@ -163,30 +204,27 @@ const isSetStateToInitialValue = (
 };
 
 /**
- * Counts the state hooks inside the component.
+ * Counts each hook whose value a `key` remount resets.
  *
- * `useReducer` counts too, because its tuple holds component state. The effect
- * cannot be a full reset unless it also resets the reducer state, and a
- * dispatch is not a state setter. A `key` remount would reset that reducer
- * state, so reporting the effect would change behavior.
- *
- * `useRef` counts too, because a `key` remount would reset the ref as well,
- * which the effect leaves alone.
+ * `useReducer` holds component state, but this detector does not treat a
+ * dispatch action as resetting it to the initial value. `useRef` also resets on
+ * a `key` remount. Full reset detection must know when either exists, because
+ * reporting the effect would change behavior.
  */
-const countStateCalls = (
+const countHooksResetByKey = (
   context: Rule.RuleContext,
   componentNode: Rule.Node | undefined,
-): number => {
+): { useState: number; useReducer: number; useRef: number } => {
   if (!componentNode) {
-    return 0;
+    return { useState: 0, useReducer: 0, useRef: 0 };
   }
 
   // Includes call arguments, so wrappers like `memo` and `forwardRef` expose
   // the function body that holds the hooks.
-  return getDownstreamNodes(context, componentNode, "CallExpression").filter(
-    (node) =>
-      isUseState(context, node) ||
-      isUseReducer(context, node) ||
-      isUseRef(context, node),
-  ).length;
+  const hooks = getDownstreamNodes(context, componentNode, "CallExpression");
+  return {
+    useState: hooks.filter((call) => isUseState(context, call)).length,
+    useReducer: hooks.filter((call) => isUseReducer(context, call)).length,
+    useRef: hooks.filter((call) => isUseRef(context, call)).length,
+  };
 };
