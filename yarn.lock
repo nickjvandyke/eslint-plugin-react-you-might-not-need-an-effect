@@ -1077,6 +1077,7 @@ __metadata:
     eslint-plugin-n: "npm:^17.17.0"
     fast-check: "npm:^4.11.0"
     globals: "npm:^16.2.0"
+    jiti: "npm:^2.7.0"
     lint-staged: "npm:^16.1.0"
     oxlint: "npm:1.91.0"
     prettier: "npm:^3.5.3"
@@ -1489,6 +1490,15 @@ __metadata:
   version: 2.0.0
   resolution: "isexe@npm:2.0.0"
   checksum: 10c0/228cfa503fadc2c31596ab06ed6aa82c9976eec2bfd83397e7eaf06d0ccf42cd1dfd6743bf9aeb01aebd4156d009994c5f76ea898d2832c1fe342da923ca457d
+  languageName: node
+  linkType: hard
+
+"jiti@npm:^2.7.0":
+  version: 2.7.0
+  resolution: "jiti@npm:2.7.0"
+  bin:
+    jiti: lib/jiti-cli.mjs
+  checksum: 10c0/1b1e2310a490dce1aeea3da5f5dfe18273516c20ce48be2e98eb8ea452d5f3dcc8fd0cfd6d28b4052a24c5dbab6e3089b2d7e79f0bce7915b10d750929563c42
   languageName: node
   linkType: hard
 

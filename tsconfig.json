@@ -3,6 +3,7 @@
     "./src/**/*.ts",
     "./test/**/*.ts",
     "./benchmark/**/*.ts",
+    "./eslint.config.ts",
     "./tsdown.config.ts"
   ],
   "compilerOptions": {

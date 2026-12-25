@@ -6,7 +6,7 @@
 | ------------------- | ----------------------------------------------------------------- |
 | `yarn build`        | `tsdown` — bundles `src/index.ts` → `dist/` (ESM + CJS + `.d.ts`) |
 | `yarn typecheck`    | `tsc` (TypeScript 6)                                              |
-| `yarn lint`         | `eslint` (flat config, `eslint.config.js`)                        |
+| `yarn lint`         | `eslint` (flat config, `eslint.config.ts`)                        |
 | `yarn test`         | `node --import ./test/setup.ts --test "test/**/*.test.ts"`        |
 | `yarn format`       | `prettier --write .`                                              |
 | `yarn format:check` | `prettier --check .`                                              |
@@ -37,7 +37,7 @@ Use Conventional Commits. release-please picks the version bump from the commit 
 
 ## Key conventions
 
-- ESLint **flat config only** in this repo (`eslint.config.js`). Uses `@eslint/js` recommended + `eslint-plugin-eslint-plugin` + `eslint-plugin-n`.
+- ESLint **flat config only** in this repo (`eslint.config.ts`). Uses `@eslint/js` recommended + `eslint-plugin-eslint-plugin` + `eslint-plugin-n`.
 - `**/*.ts` files use the `typescript-eslint` recommended config, scoped with `tseslint.config` and `files`/`extends`. It enables `@typescript-eslint/no-unused-vars` and disables core `no-unused-vars`/`no-undef` for TypeScript. `tsc` also checks `noUnusedLocals` and `noUnusedParameters`.
 - `tsconfig.json` includes every repo TS file, including `tsdown.config.ts`.
 - `tsdown.config.ts` uses `dts.generator: "tsc"`. The `tsgo` generator needs TypeScript 7.1, and typescript-eslint 8 still rejects TypeScript 7. Revisit when typescript-eslint accepts TS 7 as its main API (issue #10940). Then move the `typescript` package to TS 7 and switch to `dts.generator: "tsgo"`.
