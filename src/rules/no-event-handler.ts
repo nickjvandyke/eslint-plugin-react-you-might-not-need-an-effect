@@ -12,6 +12,7 @@ import {
 } from "../util/ast.ts";
 import { getEffect, type Effect } from "../util/effect.ts";
 import { isProp } from "../util/props.ts";
+import { isRefCurrent } from "../util/refs.ts";
 import { isState } from "../util/state.ts";
 import { unwrapExpression } from "../util/typescript.ts";
 
@@ -96,7 +97,10 @@ const getGuardTests = (
   fn: FunctionNode,
 ): Rule.Node[] => [
   ...getDownstreamNodes(context, fn, "IfStatement")
-    .filter((ifNode) => !ifNode.alternate)
+    .filter(
+      (ifNode) =>
+        !ifNode.alternate && !onlyWritesRefCurrent(context, ifNode.consequent),
+    )
     .map((ifNode) => ifNode.test),
   ...getDownstreamNodes(context, fn, "LogicalExpression")
     .filter(
@@ -109,6 +113,45 @@ const getGuardTests = (
     )
     .map((logicalNode) => logicalNode.left),
 ];
+
+/** Whether the statement's body only writes to a ref's `current` property. */
+const onlyWritesRefCurrent = (
+  context: Rule.RuleContext,
+  consequent: Rule.Node,
+): boolean => {
+  const statements =
+    consequent.type === "BlockStatement" ? consequent.body : [consequent];
+  return (
+    statements.length > 0 &&
+    statements.every(
+      (statement) =>
+        statement.type === "ExpressionStatement" &&
+        isRefCurrentWrite(context, statement.expression),
+    )
+  );
+};
+
+const isRefCurrentWrite = (
+  context: Rule.RuleContext,
+  node: Rule.Node,
+): boolean => {
+  const expression = unwrapExpression(node);
+  if (
+    expression.type !== "AssignmentExpression" ||
+    expression.operator !== "="
+  ) {
+    return false;
+  }
+  const target = unwrapExpression(expression.left);
+  if (
+    target.type !== "MemberExpression" ||
+    target.property.type !== "Identifier" ||
+    target.property.name !== "current"
+  ) {
+    return false;
+  }
+  return getDownstreamRefs(context, target.object).some(isRefCurrent);
+};
 
 /** The function held by a definition, if the definition holds one. */
 const getFunctionNode = (def: Scope.Definition): FunctionNode | undefined => {
